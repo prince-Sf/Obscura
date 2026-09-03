@@ -31,7 +31,7 @@ function isObscuraMessage(value: unknown): value is ObscuraMessage {
 function getStatus(): ExtensionStatus {
   const version = extensionApi?.runtime.getManifest().version ?? "unknown";
   return {
-    phase: "phase-4b",
+    phase: "phase-5b",
     extensionVersion: version,
     privacyPipeline: "dom-and-vision-local",
     message:
@@ -177,7 +177,7 @@ async function checkBackend(): Promise<BackendCheckResponse> {
 
 extensionApi?.runtime.onInstalled.addListener(() => {
   // Keep install logs metadata-only. Page content must never enter logs.
-  console.info("Obscura extension installed", { phase: "phase-4b" });
+  console.info("Obscura extension installed", { phase: "phase-5b" });
 });
 
 extensionApi?.runtime.onMessage.addListener(

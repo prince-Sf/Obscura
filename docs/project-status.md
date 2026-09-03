@@ -2,11 +2,11 @@
 
 ## Current checkpoint
 
-**Phase 5A hardening checkpoint — complete after the `chore: harden Phase 5A
-dataset pipeline` commit.** The repository has a validated bounded ScreenParse
-pilot, explicit provenance and data-quality reporting, and a small true
-multi-box sanity detector path. A full Phase 5B training run has not been
-started.
+**Phase 5B bounded sanity milestone — complete, but not production-ready.**
+The repository has a validated bounded ScreenParse pilot, explicit provenance
+and data-quality reporting, and an executable YOLOX-Nano real-data multi-box
+sanity experiment. The experiment is deliberately small (32/8/8 images) and
+does not justify a 10K–50K training run yet.
 
 ## Completed foundations
 
@@ -17,6 +17,9 @@ started.
 - Phase 4B: UI taxonomy, dataset/model research, and pipeline proof.
 - Phase 5A pilot: bounded ScreenParse acquisition, mapping, validation,
   domain-aware splitting, YOLO conversion, and pilot export.
+- Phase 5B sanity: pinned YOLOX 0.3.0 environment, real ScreenParse
+  multi-box training, checked ONNX export, and Chrome WebGPU/WASM worker
+  execution.
 
 ## Evidence checkpoint
 
@@ -31,12 +34,21 @@ artifact. Its loss decreased, but train/validation/test AP50, precision,
 recall, and F1 are all 0%. It remains a capacity/pipeline artifact because its
 one-prediction-per-cell head is not a genuine dense multi-box detector.
 
+The YOLOX-Nano sanity detector has 898,509 parameters and a 3,759,992-byte
+ONNX artifact. On the held-out eight-image real subset it reached precision
+4.79%, recall 19.25%, F1 7.67%, AP50 2.79%, and mAP50–95 1.21%, with 46 true
+positives, 915 false positives, and 193 false negatives. It produced multiple
+predictions on every test image, so the multi-box training/export contract is
+working, but the quality and calibration are not sufficient for scale-up or
+promotion.
+
 ## Exact next phase
 
-Phase 5B is the first meaningful compact multi-box detector experiment on a
-larger, legally reviewed, domain-diverse real web subset. It must preserve the
-YOLOS baseline, use held-out domains, export to ONNX, and run through the
-existing browser worker with WebGPU/WASM benchmarking.
+The next step is Phase 5B detector improvement: diagnose the high false-positive
+rate, expand the reviewed real-data subset, and rerun a compact detector only
+after calibration, class coverage, and qualitative predictions improve. The
+YOLOS-tiny baseline and all prior probe artifacts remain selectable for
+comparison. The current YOLOX checkpoint is not a final detector.
 
 Do not begin OCR, PII detection, redaction, cloud reasoning, provider
 integration, or browser actions as part of Phase 5B.

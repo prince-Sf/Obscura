@@ -148,6 +148,26 @@ test("bundled worker is self-contained and configured for local-only model resou
   assert.equal(bundle.includes("rawScreenshotIncluded"), false);
 });
 
+test("the built content script is a classic manifest-compatible bundle", async () => {
+  const bundle = await readFile(new URL("../dist/content/main.js", import.meta.url), "utf8");
+  assert.equal(bundle.includes("export {}"), false);
+  assert.equal(bundle.includes("(() =>"), true);
+  assert.equal(bundle.includes("extensionApi.runtime.getURL"), true);
+});
+
+test("the checked-in YOLOX-Nano sanity artifact has the recorded local contract", async () => {
+  const model = await readFile(new URL("../models/yolox-nano-screenparse/onnx/obscura_yolox_nano_screenparse.onnx", import.meta.url));
+  const metadataText = await readFile(new URL("../models/yolox-nano-screenparse/onnx/obscura_yolox_nano_screenparse.metadata.json", import.meta.url), "utf8");
+  const metadata = JSON.parse(metadataText);
+  assert.equal(model.byteLength, 3_759_992);
+  assert.equal(createHash("sha256").update(model).digest("hex"), "9817fc15b72f0f4093af505ece05751e7da67db674d74c7a4df97a41fe0cb2b6");
+  assert.deepEqual(metadata.input.shape, [1, 3, 416, 416]);
+  assert.deepEqual(metadata.output.shape, [1, 3549, 15]);
+  assert.equal(metadata.parameterCount, 898509);
+  assert.equal(metadata.validation.onnxChecker, "passed");
+  assert.equal(metadata.validation.onnxRuntimeCpu, "passed");
+});
+
 test("the checked-in q4 model asset has the recorded size and digest", async () => {
   const model = await readFile(new URL("../models/Xenova/yolos-tiny/onnx/model_q4.onnx", import.meta.url));
   assert.equal(model.byteLength, 7_809_003);

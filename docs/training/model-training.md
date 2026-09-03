@@ -1,4 +1,4 @@
-# Obscura Phase 5A model-training plan and Phase 5B preparation
+# Obscura Phase 5A model-training plan and Phase 5B sanity milestone
 
 The existing training path proves the contract with a compact grid MLP. The
 procedural artifact consumes `[1,64,48]` pooled RGB features, emits
@@ -6,14 +6,14 @@ procedural artifact consumes `[1,64,48]` pooled RGB features, emits
 runs in the existing browser worker with WebGPU and WASM. It remains available
 as a sanity baseline.
 
-The first real experiment uses the same dependency-light grid detector on a
-bounded ScreenParse pilot. It is intentionally an instrumented capacity
-pilot, not a final architecture: a real detector such as YOLO-nano should be
-the next training comparison after scaling the data. Use source-domain-aware
-splits, fixed preprocessing, ONNX graph validation, and the existing browser
-benchmark. Record parameter count, model bytes, cold start, warm WebGPU/WASM
-latency, memory observations, mAP@0.50, precision, recall, F1 and per-class
-IoU.
+The first real-data experiment used the dependency-light grid detector on a
+bounded ScreenParse pilot. It remains an instrumented capacity pilot, not a
+final architecture. The Phase 5B sanity comparison now uses the official
+YOLOX-Nano architecture with a real backbone/neck and a multi-box head. Use
+source-domain-aware splits, fixed preprocessing, ONNX graph validation, and
+the existing browser benchmark. Record parameter count, model bytes, cold
+start, warm WebGPU/WASM latency, memory observations, mAP@0.50, precision,
+recall, F1, and per-class IoU.
 
 Run the completed pilot with:
 
@@ -61,11 +61,123 @@ current repository now supplies the data audit, mapping, split, YOLO export,
 metrics, and ONNX/browser contract needed to compare that detector. It does
 not select a final architecture yet, and it does not launch the 10K–50K run.
 
-The working first architecture candidate is YOLOX-Nano, recorded in
-`training/configs/phase5b-yolox-nano.yaml` as planning-only. Its compact
-multi-box design, Apache-2.0 upstream direction, and standard ONNX export make
-it a reasonable first comparison. The exact upstream revision, operator set,
-model size, browser WebGPU behavior, and WASM behavior must be verified before
-adding a training dependency or selecting it as the final model. This is a
-candidate decision, not a claim that YOLOX-Nano has already been trained or
-loaded by the extension.
+YOLOX-Nano is now the verified first comparison path, recorded in
+`training/configs/phase5b-yolox-nano-sanity.yaml`. Its compact multi-box
+design, Apache-2.0 upstream direction, standard ONNX export, and browser
+worker execution have been verified for the bounded sanity checkpoint. This
+does not make it the final model: the current result is too small and too
+poorly calibrated to justify a large training run.
+
+## Phase 5B bounded YOLOX-Nano sanity experiment
+
+The first executable candidate is pinned to the upstream [YOLOX v0.3.0
+release](https://github.com/Megvii-BaseDetection/YOLOX/releases/tag/0.3.0),
+which is Apache-2.0. The official `yolox-nano` experiment definition uses
+depth 0.33, width 0.25, and a 416×416 input. With ten Obscura classes the
+model has 898,509 parameters. The Python package is installed as
+`yolox==0.3.0 --no-deps` because its historical exact dependency pins are not
+compatible with the verified Python 3.12 environment; the actual runtime
+pins are recorded in `training/requirements-yolox-p5b.txt`.
+
+Verified experiment environment:
+
+| Component | Version |
+| --- | --- |
+| Python | 3.12.13 |
+| PyTorch | 2.6.0+cpu |
+| torchvision | 0.21.0+cpu |
+| YOLOX | 0.3.0 |
+| ONNX | 1.17.0 |
+| ONNX Runtime | 1.20.1 |
+| NumPy | 2.5.2 |
+| Pillow | 12.3.0 |
+
+The bounded run uses 32 train, 8 validation, and 8 held-out test images
+selected deterministically from the already audited 253-image ScreenParse
+manifest. The split remains domain-disjoint. It contains 1,214/230/239
+objects respectively; all three partitions include multiple objects per
+image. The seed is 7, batch size 2, 416 input, SGD learning rate 0.001,
+momentum 0.9, weight decay 0.0005, and eight epochs. The official YOLOX-Nano
+checkpoint initializes the compatible backbone parameters; the ten-class head
+is trained locally.
+
+Run exactly this bounded experiment:
+
+```powershell
+training\.venv\Scripts\python.exe training\scripts\run_yolox_sanity.py `
+  --train-images 32 --val-images 8 --test-images 8
+```
+
+The run writes checkpoints, aggregate/per-class metrics, and four local-only
+qualitative images under `training/artifacts/phase5b-yolox-nano-sanity/`.
+Those images are derived from downloaded web screenshots and remain ignored;
+they are not project artifacts to commit.
+
+### Results and decision
+
+| Split | Images | GT objects | Predictions | Precision | Recall | F1 | AP50 | mAP50–95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Train | 32 | 1,214 | 4,434 | 10.53% | 38.47% | 16.54% | 12.50% | 5.35% |
+| Validation | 8 | 230 | 1,047 | 5.73% | 26.09% | 9.40% | 4.22% | 1.11% |
+| Held-out test | 8 | 239 | 961 | 4.79% | 19.25% | 7.67% | 2.79% | 1.21% |
+
+The held-out test contained 46 true positives, 915 false positives, and 193
+false negatives. `button`, `link`, `image`, and `text` produced some true
+positives; `text_input`, `checkbox`, `radio`, `select`, and `container` did
+not. The loss decreased from 9.3452 to 5.6494, and all eight test images
+produced multiple predictions, but the prediction count and false-positive
+rate show severe calibration/learning problems. The checkpoint is therefore
+a successful multi-box pipeline sanity result and a failed quality result.
+Do not start the large 10K–50K training run from this checkpoint.
+
+### ONNX and browser contract
+
+The best checkpoint exports to `obscura_yolox_nano_screenparse.onnx` with
+input `[1,3,416,416]` float32 and decoded output `[1,3549,15]` float32. The
+ONNX checker and ONNX Runtime CPU session both pass; the maximum absolute
+difference against the PyTorch output on the zero-input validation probe is
+`0.0050048828125`. The committed browser artifact is 3,759,992 bytes with
+SHA-256
+`9817fc15b72f0f4093af505ece05751e7da67db674d74c7a4df97a41fe0cb2b6`.
+
+Browser preprocessing is RGB screenshot → top-left letterbox to 416×416 with
+114 padding → BGR float32 in the 0–255 range. Postprocessing decodes
+`[cx, cy, width, height, objectness, class...]` in model pixels, scores as
+objectness × class probability, applies class-wise greedy NMS at IoU 0.65,
+then removes the letterbox scale and maps to viewport CSS pixels. Raw image
+pixels are not placed in `ScreenContext`.
+
+Chrome benchmark measurements on the local ten-page synthetic corpus were:
+
+| Backend | Pages | Init | First inference | Warm inference | Average total | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| WebGPU | 10 | ~2,075 ms | 225 ms | ~38 ms (pages 2–10) | 293 ms | 320 predictions, 0/81 matches |
+| WASM | 1 | 1,048 ms | 187 ms | n/a (one-page probe) | 1,267 ms | 32 predictions, 0/10 matches |
+
+The browser measurement is a runtime/packaging check, not generalization:
+the synthetic pages were not used to train this checkpoint. The existing
+YOLOS-tiny baseline remains available and previously measured about 7.81 MB
+and ~1,153 ms warm WebGPU inference on the same benchmark family.
+
+The extension continues to use the worker abstraction and explicit model
+selection. `yolos-tiny` remains the generic baseline;
+`yolox-nano-screenparse` is an installed sanity checkpoint, not a promoted
+default. The content entry is also bundled as a classic script during browser
+builds so the manifest does not load TypeScript's module marker as a classic
+content script.
+
+## Dependency and security finding
+
+`npm audit --omit=dev` currently reports four high-severity advisories with no
+automated fix: `adm-zip` is pulled through `onnxruntime-node`, and `sharp` is
+also pulled through `@huggingface/transformers`. `npm ls` confirms these are
+transitive dependencies of the Transformers.js package; `onnxruntime-web` is
+the explicit browser runtime used by the worker. The native Node packages are
+not selected as the browser execution provider and no native binary is
+packaged in `extension/dist`.
+
+This finding affects the local npm dependency graph and any Node tooling that
+chooses the Transformers.js Node export. It is not a reason to destabilize the
+verified browser ONNX path by blindly upgrading or removing dependencies. The
+audit result remains a release-review item; future work can test a browser-only
+dependency split or upstream fix in isolation.

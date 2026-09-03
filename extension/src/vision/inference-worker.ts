@@ -5,6 +5,7 @@ import {
   RawImage,
   env,
 } from "@huggingface/transformers";
+import { env as onnxEnv, InferenceSession, Tensor, type InferenceSessionLike } from "onnxruntime-web/webgpu";
 import type {
   InferenceBackend,
   VisualDetection,
@@ -20,6 +21,25 @@ import { imageBoxToViewport, type ImageBox } from "./coordinates";
 const MODEL_ID = "Xenova/yolos-tiny";
 const MODEL_VERSION = "q4-onnx-local";
 const MODEL_SIZE_BYTES = 7_809_003;
+const YOLOX_MODEL_ID = "yolox-nano-screenparse";
+const YOLOX_MODEL_VERSION = "yolox-0.3.0-screenparse-sanity-1";
+const YOLOX_MODEL_SIZE_BYTES = 3_759_992;
+const YOLOX_MODEL_PATH = "../models/yolox-nano-screenparse/onnx/obscura_yolox_nano_screenparse.onnx";
+const YOLOX_IMAGE_SIZE = 416;
+const YOLOX_CLASS_NAMES = [
+  "button",
+  "text_input",
+  "checkbox",
+  "radio",
+  "select",
+  "link",
+  "image",
+  "navigation",
+  "text",
+  "container",
+] as const;
+const YOLOX_DETECTION_THRESHOLD = 0.01;
+const YOLOX_NMS_THRESHOLD = 0.65;
 const DETECTION_THRESHOLD = 0.35;
 const MAX_DETECTIONS = 32;
 
@@ -36,8 +56,10 @@ interface VisionWorkerScope {
 }
 
 interface LoadedModel {
-  processor: unknown;
-  model: unknown;
+  modelId: "yolos-tiny" | "yolox-nano-screenparse";
+  processor?: unknown;
+  model?: unknown;
+  session?: InferenceSessionLike;
   backend: InferenceBackend;
   modelInitializationMs: number;
   idToLabel: Record<string, string>;
@@ -84,6 +106,12 @@ function configureLocalRuntime(): void {
     wasm: new URL("../runtime/ort-wasm-simd-threaded.jsep.wasm", workerScope.location.href).href,
   };
   onnxEnvironment.wasm.proxy = false;
+  onnxEnv.wasm ??= {};
+  onnxEnv.wasm.wasmPaths = {
+    mjs: new URL("../runtime/ort-wasm-simd-threaded.jsep.mjs", workerScope.location.href).href,
+    wasm: new URL("../runtime/ort-wasm-simd-threaded.jsep.wasm", workerScope.location.href).href,
+  };
+  onnxEnv.wasm.proxy = false;
 }
 
 function postStatus(
@@ -120,8 +148,13 @@ function dataUrlToBlob(dataUrl: string): Blob {
 async function loadModel(
   requestId: string,
   preferredBackend?: InferenceBackend,
+  requestedModelId?: VisualInferenceRequest["modelId"] | "yolos-tiny",
 ): Promise<LoadedModel> {
+  const modelId = requestedModelId === YOLOX_MODEL_ID ? YOLOX_MODEL_ID : "yolos-tiny";
   if (loadedModel) {
+    if (loadedModel.modelId !== modelId) {
+      throw new Error("The local visual worker is already initialized with another model.");
+    }
     if (preferredBackend && preferredBackend !== loadedModel.backend && loadedModel.backend !== "wasm") {
       throw new Error("The local worker is already initialized with a different backend.");
     }
@@ -132,12 +165,37 @@ async function loadModel(
 
   loadingModel = (async () => {
     configureLocalRuntime();
-    postStatus(requestId, "loading-model", "Loading visual model locally…");
+    postStatus(requestId, "loading-model", `Loading ${modelId} locally…`);
     const startedAt = performance.now();
+    let backend = preferredBackend ?? (await detectInferenceBackend(workerScope));
+
+    if (modelId === YOLOX_MODEL_ID) {
+      const createSession = (selectedBackend: InferenceBackend) => InferenceSession.create(
+        new URL(YOLOX_MODEL_PATH, workerScope.location.href).href,
+        { executionProviders: selectedBackend === "webgpu" ? ["webgpu", "wasm"] : ["wasm"] },
+      );
+      let session: InferenceSessionLike;
+      try {
+        session = await createSession(backend);
+      } catch (error) {
+        if (backend !== "webgpu") throw error;
+        backend = "wasm";
+        session = await createSession(backend);
+      }
+      loadedModel = {
+        modelId,
+        session,
+        backend,
+        modelInitializationMs: performance.now() - startedAt,
+        idToLabel: {},
+      };
+      postStatus(requestId, "model-ready", `YOLOX-Nano visual model ready · ${backend.toUpperCase()}`);
+      return loadedModel;
+    }
+
     const processor = await AutoProcessor.from_pretrained(MODEL_ID, {
       local_files_only: true,
     });
-    let backend = preferredBackend ?? (await detectInferenceBackend(workerScope));
     let model: unknown;
 
     try {
@@ -158,6 +216,7 @@ async function loadModel(
 
     const modelConfig = (model as { config?: { id2label?: Record<string, string> } }).config;
     loadedModel = {
+      modelId: "yolos-tiny",
       processor,
       model,
       backend,
@@ -173,6 +232,166 @@ async function loadModel(
   } finally {
     loadingModel = undefined;
   }
+}
+
+interface PreparedYoloXImage {
+  data: Float32Array;
+  width: number;
+  height: number;
+  imageDecodeMs: number;
+  preprocessingMs: number;
+}
+
+async function prepareYoloXImage(dataUrl: string): Promise<PreparedYoloXImage> {
+  const decodeStartedAt = performance.now();
+  const bitmap = await createImageBitmap(dataUrlToBlob(dataUrl));
+  const imageDecodeMs = performance.now() - decodeStartedAt;
+  const preprocessingStartedAt = performance.now();
+  const canvas = new OffscreenCanvas(YOLOX_IMAGE_SIZE, YOLOX_IMAGE_SIZE);
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) {
+    bitmap.close();
+    throw new Error("The browser does not expose a local image-processing context.");
+  }
+  context.fillStyle = "rgb(114, 114, 114)";
+  context.fillRect(0, 0, YOLOX_IMAGE_SIZE, YOLOX_IMAGE_SIZE);
+  const scale = Math.min(YOLOX_IMAGE_SIZE / bitmap.width, YOLOX_IMAGE_SIZE / bitmap.height);
+  context.drawImage(
+    bitmap,
+    0,
+    0,
+    Math.max(1, Math.round(bitmap.width * scale)),
+    Math.max(1, Math.round(bitmap.height * scale)),
+  );
+  const pixels = context.getImageData(0, 0, YOLOX_IMAGE_SIZE, YOLOX_IMAGE_SIZE).data;
+  const data = new Float32Array(3 * YOLOX_IMAGE_SIZE * YOLOX_IMAGE_SIZE);
+  const planeSize = YOLOX_IMAGE_SIZE * YOLOX_IMAGE_SIZE;
+  for (let index = 0; index < planeSize; index += 1) {
+    const pixelIndex = index * 4;
+    // Official YOLOX preprocessing consumes BGR float32 pixels in 0..255.
+    data[index] = pixels[pixelIndex + 2];
+    data[planeSize + index] = pixels[pixelIndex + 1];
+    data[2 * planeSize + index] = pixels[pixelIndex];
+  }
+  const width = bitmap.width;
+  const height = bitmap.height;
+  bitmap.close();
+  return {
+    data,
+    width,
+    height,
+    imageDecodeMs,
+    preprocessingMs: performance.now() - preprocessingStartedAt,
+  };
+}
+
+function postprocessYoloX(
+  data: Float32Array,
+  imageWidth: number,
+  imageHeight: number,
+  viewport: VisualInferenceRequest["viewport"],
+  backend: InferenceBackend,
+): VisualDetection[] {
+  const boxIoU = (first: ImageBox, second: ImageBox): number => {
+    const left = Math.max(first.xmin, second.xmin);
+    const top = Math.max(first.ymin, second.ymin);
+    const right = Math.min(first.xmax, second.xmax);
+    const bottom = Math.min(first.ymax, second.ymax);
+    const intersection = Math.max(0, right - left) * Math.max(0, bottom - top);
+    const firstArea = Math.max(0, first.xmax - first.xmin) * Math.max(0, first.ymax - first.ymin);
+    const secondArea = Math.max(0, second.xmax - second.xmin) * Math.max(0, second.ymax - second.ymin);
+    const union = firstArea + secondArea - intersection;
+    return union > 0 ? intersection / union : 0;
+  };
+  const outputSize = 5 + YOLOX_CLASS_NAMES.length;
+  if (data.length % outputSize !== 0) throw new Error("The YOLOX detector returned an invalid output tensor.");
+  const scale = Math.min(YOLOX_IMAGE_SIZE / imageWidth, YOLOX_IMAGE_SIZE / imageHeight);
+  const raw: Array<{ label: string; classIndex: number; confidence: number; box: ImageBox }> = [];
+  for (let offset = 0; offset < data.length; offset += outputSize) {
+    const objectness = data[offset + 4];
+    let classIndex = 0;
+    for (let index = 1; index < YOLOX_CLASS_NAMES.length; index += 1) {
+      if (data[offset + 5 + index] > data[offset + 5 + classIndex]) classIndex = index;
+    }
+    const confidence = objectness * data[offset + 5 + classIndex];
+    if (!Number.isFinite(confidence) || confidence < YOLOX_DETECTION_THRESHOLD) continue;
+    const centerX = data[offset] / scale;
+    const centerY = data[offset + 1] / scale;
+    const width = data[offset + 2] / scale;
+    const height = data[offset + 3] / scale;
+    raw.push({
+      label: YOLOX_CLASS_NAMES[classIndex],
+      classIndex,
+      confidence,
+      box: {
+        xmin: Math.max(0, Math.min(imageWidth, centerX - width / 2)),
+        ymin: Math.max(0, Math.min(imageHeight, centerY - height / 2)),
+        xmax: Math.max(0, Math.min(imageWidth, centerX + width / 2)),
+        ymax: Math.max(0, Math.min(imageHeight, centerY + height / 2)),
+      },
+    });
+  }
+  const selected: typeof raw = [];
+  for (const candidate of raw.sort((first, second) => second.confidence - first.confidence)) {
+    if (selected.some((item) => item.classIndex === candidate.classIndex && boxIoU(item.box, candidate.box) >= YOLOX_NMS_THRESHOLD)) continue;
+    selected.push(candidate);
+    if (selected.length >= MAX_DETECTIONS) break;
+  }
+  return selected.map((item, index) => ({
+    id: `visual-${String(index + 1).padStart(3, "0")}`,
+    type: item.label,
+    label: item.label,
+    confidence: Math.max(0, Math.min(1, item.confidence)),
+    bbox: imageBoxToViewport(item.box, { width: imageWidth, height: imageHeight }, viewport),
+    source: "vision",
+    model: YOLOX_MODEL_ID,
+    modelVersion: YOLOX_MODEL_VERSION,
+    backend,
+  }));
+}
+
+async function inferYoloX(
+  request: VisualInferenceRequest,
+  modelInfo: LoadedModel,
+  totalStartedAt: number,
+  modelReused: boolean,
+): Promise<void> {
+  if (!modelInfo.session) throw new Error("The YOLOX model session is unavailable.");
+  postStatus(request.requestId, "inference-running", "YOLOX-Nano inference running locally…");
+  const prepared = await prepareYoloXImage(request.screenshotDataUrl);
+  const inferenceStartedAt = performance.now();
+  const inputName = modelInfo.session.inputNames[0] ?? "images";
+  const outputs = await modelInfo.session.run({
+    [inputName]: new Tensor("float32", prepared.data, [1, 3, YOLOX_IMAGE_SIZE, YOLOX_IMAGE_SIZE]),
+  });
+  const inferenceMs = performance.now() - inferenceStartedAt;
+  const postprocessingStartedAt = performance.now();
+  const outputName = modelInfo.session.outputNames[0] ?? "output";
+  const output = outputs[outputName];
+  if (!output) throw new Error("The YOLOX detector returned no output tensor.");
+  const visualDetections = postprocessYoloX(output.data, prepared.width, prepared.height, request.viewport, modelInfo.backend);
+  const postprocessingMs = performance.now() - postprocessingStartedAt;
+  const visualPerception: VisualPerceptionInfo = {
+    status: "complete",
+    model: YOLOX_MODEL_ID,
+    modelVersion: YOLOX_MODEL_VERSION,
+    backend: modelInfo.backend,
+    metrics: {
+      screenshotCaptureMs: Math.max(0, request.captureTimeMs),
+      imageDecodeMs: prepared.imageDecodeMs,
+      preprocessingMs: prepared.preprocessingMs,
+      modelInitializationMs: modelInfo.modelInitializationMs,
+      inferenceMs,
+      postprocessingMs,
+      totalMs: Math.max(0, request.captureTimeMs) + (performance.now() - totalStartedAt),
+      imageWidth: prepared.width,
+      imageHeight: prepared.height,
+      modelSizeBytes: YOLOX_MODEL_SIZE_BYTES,
+      modelReused,
+    },
+  };
+  workerScope.postMessage({ type: "VISION_RESULT", requestId: request.requestId, visualDetections, visualPerception });
+  postStatus(request.requestId, "complete", `YOLOX-Nano inference complete · ${visualDetections.length} detections`);
 }
 
 function normalizeLabel(label: string): string {
@@ -223,8 +442,13 @@ function safeDetections(
 
 async function infer(request: VisualInferenceRequest): Promise<void> {
   const totalStartedAt = performance.now();
-  const modelReused = Boolean(loadedModel);
-  const modelInfo = await loadModel(request.requestId, request.preferredBackend);
+  const requestedModelId = request.modelId === YOLOX_MODEL_ID ? YOLOX_MODEL_ID : "yolos-tiny";
+  const modelReused = Boolean(loadedModel?.modelId === requestedModelId);
+  const modelInfo = await loadModel(request.requestId, request.preferredBackend, requestedModelId);
+  if (modelInfo.modelId === YOLOX_MODEL_ID) {
+    await inferYoloX(request, modelInfo, totalStartedAt, modelReused);
+    return;
+  }
   postStatus(request.requestId, "inference-running", "Visual inference running locally…");
 
   const decodeStartedAt = performance.now();

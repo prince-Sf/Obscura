@@ -262,6 +262,11 @@ const modelProfiles = {
     modelId: "multibox-sanity",
     workerUrl: "/extension/dist/vision/ui-probe-worker.js",
   },
+  "yolox-nano-screenparse": {
+    name: "YOLOX-Nano ScreenParse sanity",
+    modelId: "yolox-nano-screenparse",
+    workerUrl: "/extension/dist/vision/inference-worker.js",
+  },
 };
 
 runButton.addEventListener("click", () => {

@@ -24,8 +24,10 @@ acquisition/preparation pipeline and a first real-data training/export pilot.
 That pilot scores 0% at IoU 0.50 and is explicitly not promoted to a final
 detector. Phase 5A hardening adds a non-destructive pilot audit, explicit
 provenance/split/class accounting, and a separate true multi-box sanity/export
-path. No cloud/LLM path is added and the full-scale Phase 5B training run has
-not started.
+path. Phase 5B now has a bounded real-data YOLOX-Nano sanity checkpoint with
+checked ONNX export and Chrome WebGPU/WASM execution. Its held-out F1 is 7.67%
+and it is not promoted or used to justify the large training run. No
+cloud/LLM path is added.
 
 The generated `ScreenContext` remains inside the extension. It does not include input values, hidden form values, screenshot pixels, OCR output, or arbitrary network payloads. Model and ONNX Runtime WASM assets are packaged locally; remote model/resource loading is disabled. OCR, redaction verification, sanitized-context transport, provider integration, and action execution are intentionally deferred.
 
@@ -36,7 +38,7 @@ extension/
   content/main.ts                 local context request handler
   perception/dom-perception.ts    visible DOM extraction + DOM sensitivity
   capture/screenshot-adapter.ts   privileged visible-tab capture adapter
-  vision/inference-worker.ts      local YOLOS-tiny preprocessing/inference
+  vision/inference-worker.ts      local YOLOS-tiny + YOLOX-Nano inference
   vision/backend-selection.ts     WebGPU probe with WASM fallback
   vision/coordinates.ts           screenshot-pixel → viewport conversion
   vision/fusion.ts                DOM + vision integration boundary
@@ -143,10 +145,14 @@ pilot for development benchmarking. The pilot is a 4,111-parameter,
 16,851-byte ONNX artifact; its first 253-image run scored 0% at IoU 0.50, so
 it is a pipeline/capacity checkpoint rather than a final detector. WebGPU is
 selected when an adapter is available, with the existing WASM/CPU fallback.
-Model resources and runtime assets are cached locally for reuse while the
+The verified `yolox-nano-screenparse` sanity artifact is also selectable in
+the benchmark and local worker path; the popup continues to default to the
+YOLOS baseline until a candidate demonstrates better UI quality. It is a small
+real-data experiment, not a final UI detector. Model resources and runtime
+assets are cached locally for reuse while the
 popup is open; the popup-owned worker is recreated when the popup closes.
 
-## Run the Phase 4A/4B benchmark
+## Run the local visual-model benchmark
 
 The benchmark corpus contains ten controlled pages, including login,
 registration, banking, inbox, profile, checkout, admin, document,
@@ -156,7 +162,8 @@ extension, then open
 Select WebGPU for the full corpus or WASM for the one-page fallback probe.
 Ground truth is resolved from `data-benchmark-id` selectors at a fixed
 1280×900 viewport; the harness reports only derived metrics. Select the YOLOS
-baseline or the locally packaged UI Grid Probe. The baseline is intentionally
+baseline, a probe artifact, or the locally packaged YOLOX-Nano ScreenParse
+sanity checkpoint. The baseline is intentionally
 retained because it is COCO-oriented and is not a sufficient final UI
 detector. The UI Grid Probe is a procedural-data sanity artifact and the
 ScreenParse Grid Probe is a failed first real-data capacity pilot; neither is
@@ -213,6 +220,25 @@ python -m training.scripts.run_multibox_sanity --output training/artifacts/multi
 
 This is not a final detector and does not launch the larger Phase 5B run.
 
+## Run the bounded Phase 5B YOLOX-Nano sanity experiment
+
+Create the separate pinned environment described in
+`training/requirements-yolox-p5b.txt`, then run the deliberately small real
+ScreenParse experiment:
+
+```powershell
+training\.venv\Scripts\python.exe training\scripts\run_yolox_sanity.py `
+  --train-images 32 --val-images 8 --test-images 8
+```
+
+This uses the audited real-data manifest, writes a deterministic subset,
+trains eight epochs with seed 7, validates a true multi-box detector, exports
+and checks ONNX, and copies only the small ONNX artifact/metadata into the
+extension. It does not launch a large training job. See
+[`docs/training/model-training.md`](docs/training/model-training.md) and
+[`docs/evaluation/model-results.md`](docs/evaluation/model-results.md) for the
+recorded result and the decision not to scale it yet.
+
 Coordinates use viewport-relative CSS pixels. DOM boxes already use that system. Screenshot-pixel boxes are scaled by `viewport.width / image.width` and `viewport.height / image.height`, clamped to the viewport, and then exposed as visual boxes.
 
 ## Configuration and provider policy
@@ -221,7 +247,7 @@ Copy `backend/.env.example` to `.env` only when local configuration is needed. P
 
 ## Next phases
 
-1. Phase 5B: train/evaluate a true compact multi-box UI detector on a larger reviewed web subset.
+1. Phase 5B: improve and re-evaluate the compact multi-box UI detector before any large run.
 2. Add browser-compatible OCR and extend the fusion boundary across DOM, OCR, and visual detections.
 3. Add redaction strategies plus a fail-closed verifier and privacy counters.
 4. Add the backend provider abstraction and `/api/agent/plan` accepting sanitized context only.

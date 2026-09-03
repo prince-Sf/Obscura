@@ -1,0 +1,18 @@
+# Bounded real-data sanity run. This is executable preparation, not the large
+# Phase 5B experiment configuration.
+status: executable-sanity
+model_name: yolox-nano-screenparse
+upstream_release: yolox-0.3.0
+image_size: 416
+batch_size: 2
+epochs: 8
+learning_rate: 0.001
+momentum: 0.9
+weight_decay: 0.0005
+confidence_threshold: 0.01
+nms_threshold: 0.65
+qualitative_images: 4
+device: cpu
+pretrained_backbone: official-yolox-nano-0.1.1rc0-checkpoint
+source: screenparse-real-domain-aware-sanity
+seed: 7

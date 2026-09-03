@@ -66,11 +66,16 @@ test("reports DOM/vision spatial agreement and disagreements", () => {
   assert.deepEqual(comparison.visualOnlyIds, ["visual-unmatched"]);
 });
 
-test("catalog distinguishes the verified baseline from unverified UI candidates", () => {
+test("catalog records the verified baseline and the bounded YOLOX candidate", () => {
   const baseline = VISION_MODEL_CATALOG.find((candidate) => candidate.availability === "baseline-installed");
   assert.equal(baseline?.id, "yolos-tiny-local-q4");
   assert.equal(baseline?.transformersJsCompatibility, "verified-local");
   assert.equal(baseline?.wasmCompatibility, "probe-timeout");
+  const yolox = VISION_MODEL_CATALOG.find((candidate) => candidate.id === "yolox-nano-screenparse");
+  assert.equal(yolox?.availability, "sanity-installed");
+  assert.equal(yolox?.onnxCompatibility, "verified-local");
+  assert.equal(yolox?.webGpuCompatibility, "verified-local");
+  assert.equal(yolox?.wasmCompatibility, "verified-local");
   assert.ok(VISION_MODEL_CATALOG.some((candidate) => candidate.uiSuitability === "strong-ui-match"));
   assert.ok(VISION_MODEL_CATALOG.some((candidate) => candidate.availability === "native-only"));
 });

@@ -11,7 +11,7 @@ export type ObscuraMessage =
   | { type: "TOGGLE_DEBUG_OVERLAY" };
 
 export interface ExtensionStatus {
-  phase: "phase-4b";
+  phase: "phase-5b";
   extensionVersion: string;
   privacyPipeline: "dom-and-vision-local";
   message: string;
@@ -185,7 +185,7 @@ export interface VisualInferenceRequest {
   /** Optional development benchmark override; normal observation uses capability detection. */
   preferredBackend?: InferenceBackend;
   /** Development model selection; normal popup observation defaults to the sanity artifact. */
-  modelId?: "ui-grid-probe" | "screenparse-grid-probe" | "multibox-sanity";
+  modelId?: "ui-grid-probe" | "screenparse-grid-probe" | "multibox-sanity" | "yolox-nano-screenparse";
   viewport: {
     width: number;
     height: number;

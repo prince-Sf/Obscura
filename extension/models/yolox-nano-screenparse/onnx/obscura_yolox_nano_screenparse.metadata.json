@@ -1,0 +1,54 @@
+{
+  "model": "yolox-nano-screenparse",
+  "modelVersion": "yolox-0.3.0-screenparse-sanity-1",
+  "upstream": "Megvii-BaseDetection/YOLOX v0.3.0",
+  "license": "Apache-2.0 upstream",
+  "format": "ONNX",
+  "input": {
+    "name": "images",
+    "shape": [
+      1,
+      3,
+      416,
+      416
+    ],
+    "dtype": "float32"
+  },
+  "output": {
+    "name": "output",
+    "shape": [
+      1,
+      3549,
+      15
+    ],
+    "dtype": "float32"
+  },
+  "classes": [
+    "button",
+    "text_input",
+    "checkbox",
+    "radio",
+    "select",
+    "link",
+    "image",
+    "navigation",
+    "text",
+    "container"
+  ],
+  "preprocessing": "Read RGB screenshot, resize with top-left letterbox to 416x416, pad with 114, convert RGB to BGR, retain float32 pixel range 0..255.",
+  "postprocessing": "Decode [cx,cy,w,h,obj,class...] in input pixels; score=obj*class probability; class-wise greedy NMS at IoU 0.65; remove top-left letterbox scaling before viewport mapping.",
+  "parameterCount": 898509,
+  "modelSizeBytes": 3759992,
+  "sha256": "9817fc15b72f0f4093af505ece05751e7da67db674d74c7a4df97a41fe0cb2b6",
+  "loadInfo": {
+    "checkpointKeys": 642,
+    "compatibleKeys": 642,
+    "missingKeys": 0,
+    "unexpectedKeys": 0
+  },
+  "validation": {
+    "onnxChecker": "passed",
+    "onnxRuntimeCpu": "passed",
+    "maxAbsoluteDifferenceAgainstPyTorch": 0.0050048828125
+  }
+}

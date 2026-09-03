@@ -138,7 +138,7 @@ async function loadStatus(): Promise<void> {
   try {
     const status = await sendMessage<ExtensionStatus>({ type: "GET_STATUS" });
     setStatus(statusElement, "ready", `Ready · ${status.phase}`);
-    phaseElement.textContent = "Phase 4B · UI detector evaluation";
+    phaseElement.textContent = "Phase 5B · UI detector sanity";
   } catch {
     setStatus(statusElement, "error", "Unavailable");
   }

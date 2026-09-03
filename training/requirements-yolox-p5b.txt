@@ -1,0 +1,22 @@
+# Pinned Phase 5B verification environment. The YOLOX 0.3.0 package declares
+# obsolete exact ONNX pins, so install it with --no-deps, then install these
+# verified runtime versions. Keep this environment separate from the small
+# dependency-light Phase 4/5A tooling.
+#
+# python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchvision==0.21.0
+# python -m pip install --no-deps yolox==0.3.0
+
+torch==2.6.0+cpu
+torchvision==0.21.0+cpu
+yolox==0.3.0
+onnx==1.17.0
+onnxruntime==1.20.1
+numpy==2.5.2
+Pillow==12.3.0
+PyYAML==6.0.3
+opencv-python-headless==4.10.0.84
+loguru==0.7.3
+tabulate==0.9.0
+tqdm==4.67.1
+thop==0.1.1.post2209072238
+ninja==1.11.1.4

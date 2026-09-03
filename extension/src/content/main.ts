@@ -71,7 +71,7 @@ async function collectPagePresence(): Promise<PagePresence> {
   };
 }
 
-document.documentElement.dataset.obscuraClient = "phase-4b-ready";
+document.documentElement.dataset.obscuraClient = "phase-5b-ready";
 
 /**
  * Context requests stay in the extension. No handler in this content script
