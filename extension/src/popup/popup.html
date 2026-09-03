@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Obscura</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="brand">
+        <div class="brand-mark" aria-hidden="true"><span></span></div>
+        <div>
+          <p class="eyebrow">LOCAL PRIVACY AGENT</p>
+          <h1>Obscura</h1>
+        </div>
+      </header>
+
+      <p class="tagline">Let AI see what it needs, without seeing what it shouldn't.</p>
+
+      <div class="rule" aria-hidden="true"></div>
+
+      <section class="status-panel" aria-label="Obscura status" aria-live="polite">
+        <div class="status-row">
+          <div>
+            <span class="status-label">Extension</span>
+            <span class="status-meta">runtime</span>
+          </div>
+          <span id="status" class="status-value" data-state="checking">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-copy">Checking…</span>
+          </span>
+        </div>
+        <div class="status-row">
+          <div>
+            <span class="status-label">Backend</span>
+            <span class="status-meta">local service</span>
+          </div>
+          <span id="backend" class="status-value" data-state="checking">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-copy">Checking…</span>
+          </span>
+        </div>
+        <div class="status-row">
+          <div>
+            <span class="status-label">Page</span>
+            <span class="status-meta">local observation</span>
+          </div>
+          <span id="page" class="status-value" data-state="neutral">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-copy">Not observed</span>
+          </span>
+        </div>
+        <div class="status-row">
+          <div>
+            <span class="status-label">Vision</span>
+            <span class="status-meta">local model</span>
+          </div>
+          <span id="vision" class="status-value" data-state="neutral">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-copy">Idle</span>
+          </span>
+        </div>
+      </section>
+
+      <button id="inspect" class="primary-action" type="button">Observe active page</button>
+      <button id="debug" class="secondary-action" type="button">Show element map</button>
+      <p id="debug-status" class="debug-status">Development view · off</p>
+
+      <div class="rule" aria-hidden="true"></div>
+
+      <section class="privacy-note">
+        <p class="privacy-heading"><span class="privacy-mark" aria-hidden="true">✓</span> Privacy posture</p>
+        <p>DOM signals and visual pixels stay in the browser. External context transfer is disabled in Phase 4B.</p>
+      </section>
+
+      <footer id="phase">Phase 4B · UI detector evaluation</footer>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

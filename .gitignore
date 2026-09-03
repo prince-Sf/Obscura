@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+**/.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+**/.venv/
+*.egg-info/
+
+# Environment and secrets
+.env
+!.env.example
+
+# Extension/build output and dependencies
+node_modules/
+**/node_modules/
+extension/dist/
+
+# Local evaluation output
+data/evaluation/results/
+*.log
+training/artifacts/
+training/datasets/**/images/
+training/datasets/**/yolo/images/
+training/datasets/**/.download/
+test_results/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

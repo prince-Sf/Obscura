@@ -1,0 +1,151 @@
+{
+  "records": 253,
+  "splitCounts": {
+    "test": 36,
+    "train": 182,
+    "val": 35
+  },
+  "uniqueDomains": 253,
+  "domainsBySplit": {
+    "test": 36,
+    "train": 182,
+    "val": 35
+  },
+  "classCounts": {
+    "button": 673,
+    "checkbox": 18,
+    "container": 42,
+    "image": 823,
+    "link": 1203,
+    "navigation": 171,
+    "radio": 12,
+    "select": 18,
+    "text": 1179,
+    "text_input": 48
+  },
+  "sourceClassCounts": {
+    "Alert": 2,
+    "App Icon": 28,
+    "Avatar": 9,
+    "Badge": 37,
+    "Breadcrumb": 2,
+    "Button": 534,
+    "Calendar": 1,
+    "Carousel": 3,
+    "Checkbox": 18,
+    "Column/Browser": 1,
+    "File Icon": 14,
+    "Heading": 250,
+    "Image": 678,
+    "Link": 1225,
+    "List": 6,
+    "List Item": 41,
+    "Logo": 269,
+    "Menu": 101,
+    "Navigation Bar": 26,
+    "Page control": 96,
+    "PopUp Menu": 2,
+    "Progress bar": 9,
+    "Radiobox": 12,
+    "Rating Indicator": 51,
+    "Scroll": 2,
+    "Search Field": 21,
+    "Select": 18,
+    "Slider": 2,
+    "Steppers": 16,
+    "Switch": 7,
+    "Tab": 43,
+    "Text": 991,
+    "Text Input": 30,
+    "Toolbar": 1,
+    "Tooltip": 1,
+    "Utility Button": 149
+  },
+  "ignoredAnnotationsByReason": {
+    "unsupported:Alert": 2,
+    "unsupported:Calendar": 1,
+    "unsupported:Carousel": 2,
+    "unsupported:Column/Browser": 1,
+    "unsupported:File Icon": 14,
+    "unsupported:Page control": 95,
+    "unsupported:PopUp Menu": 2,
+    "unsupported:Progress bar": 9,
+    "unsupported:Rating Indicator": 50,
+    "unsupported:Scroll": 2,
+    "unsupported:Slider": 2,
+    "unsupported:Steppers": 16,
+    "unsupported:Switch": 7,
+    "unsupported:Tooltip": 1
+  },
+  "qualityIssues": {
+    "duplicate_image": 3,
+    "out_of_bounds": 305
+  },
+  "uniqueViewportSizes": 6,
+  "topViewportWidths": [
+    [
+      1440,
+      125
+    ],
+    [
+      1920,
+      71
+    ],
+    [
+      1366,
+      16
+    ],
+    [
+      1024,
+      15
+    ],
+    [
+      1280,
+      13
+    ],
+    [
+      768,
+      13
+    ]
+  ],
+  "topViewportHeights": [
+    [
+      900,
+      125
+    ],
+    [
+      1080,
+      71
+    ],
+    [
+      768,
+      31
+    ],
+    [
+      800,
+      13
+    ],
+    [
+      1024,
+      13
+    ]
+  ],
+  "dataset": "docling-project/screenparse",
+  "datasetVersion": "screenparse-v2-card-snapshot-2026-09-02",
+  "datasetRevision": "default/train at retrieval; immutable revision was not supplied by the rows API request",
+  "datasetCardSnapshot": "2026-09-02",
+  "sourceClassCount": 55,
+  "requestedRecords": 256,
+  "selectedCandidates": 256,
+  "selection": "deterministic domain round-robin",
+  "maxPerDomain": 5,
+  "requestedOffset": 0,
+  "splitSeed": 20260902,
+  "apiRowsVisited": 300,
+  "downloadedRecords": 253,
+  "license": "CC-BY-4.0",
+  "retrievedAt": "2026-09-02T14:26:09.135456+00:00",
+  "datasetCard": "https://huggingface.co/datasets/docling-project/screenparse",
+  "annotationPolicy": "validated in image-relative pixels; invalid boxes retained in sourceObjects/audit and excluded from training",
+  "mappingVersion": "SOURCE_TO_OBSCURA in training/ui_detector/dataset.py"
+}

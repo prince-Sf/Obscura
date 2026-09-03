@@ -1,0 +1,28 @@
+name: multibox-sanity
+model_name: obscura-multibox-sanity
+model_version: sanity-1
+source: obscura-procedural-synthetic-sanity
+image_size: 128
+grid_size: 8
+pool_size: 4
+slots_per_cell: 3
+epochs: 24
+learning_rate: 0.08
+hidden_size: 64
+objectness_weight: 1.0
+class_weight: 1.0
+box_weight: 2.0
+confidence_threshold: 0.03
+iou_threshold: 0.5
+seed: 20260903
+classes:
+  - button
+  - text_input
+  - checkbox
+  - radio
+  - select
+  - link
+  - image
+  - navigation
+  - text
+  - container

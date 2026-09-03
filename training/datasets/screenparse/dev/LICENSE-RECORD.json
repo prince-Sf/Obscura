@@ -1,0 +1,14 @@
+{
+  "dataset": "docling-project/screenparse",
+  "license": "CC-BY-4.0",
+  "datasetRevision": "default/train at retrieval; immutable revision was not supplied by the rows API request",
+  "datasetCardSnapshot": "2026-09-02",
+  "source": "https://huggingface.co/datasets/docling-project/screenparse",
+  "accessMethod": "Hugging Face datasets-server first-rows plus signed image assets",
+  "retrievedAt": "2026-09-02T14:26:09.135456+00:00",
+  "scope": "bounded pilot: 253 downloaded records",
+  "reviewNotes": [
+    "ScreenParse is a web screenshot corpus, but source screenshots may contain incidental third-party page content.",
+    "The project stores no source text fields in its manifests; perform an additional legal/content review before redistribution or public training release."
+  ]
+}

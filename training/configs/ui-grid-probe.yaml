@@ -1,0 +1,24 @@
+name: ui-grid-probe
+image_size: 128
+grid_size: 8
+pool_size: 4
+epochs: 300
+learning_rate: 0.12
+hidden_size: 32
+objectness_weight: 1.0
+class_weight: 1.0
+box_weight: 2.0
+confidence_threshold: 0.03
+iou_threshold: 0.5
+seed: 20260902
+classes:
+  - button
+  - text_input
+  - checkbox
+  - radio
+  - select
+  - link
+  - image
+  - navigation
+  - text
+  - container

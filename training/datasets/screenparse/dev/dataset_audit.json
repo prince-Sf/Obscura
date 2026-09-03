@@ -1,0 +1,2524 @@
+{
+  "schemaVersion": "1.0",
+  "manifest": "C:\\Users\\Safwa\\PycharmProjects\\Obscura\\training\\datasets\\screenparse\\dev\\raw_manifest.json",
+  "source": "docling-project/screenparse",
+  "license": "CC-BY-4.0",
+  "coordinateSystem": "image-relative pixels with origin at top-left",
+  "classes": [
+    "button",
+    "text_input",
+    "checkbox",
+    "radio",
+    "select",
+    "link",
+    "image",
+    "navigation",
+    "text",
+    "container"
+  ],
+  "records": 253,
+  "images": {
+    "filesFoundAndDimensionMatched": 253,
+    "missingOrInvalidRecordIds": [],
+    "issues": {},
+    "duplicateGroups": {},
+    "acquisitionHistory": {
+      "report": "C:\\Users\\Safwa\\PycharmProjects\\Obscura\\training\\datasets\\screenparse\\dev\\dataset_report.json",
+      "duplicateImagesRemovedBeforeManifest": 3,
+      "reportedQualityIssues": {
+        "duplicate_image": 3,
+        "out_of_bounds": 305
+      },
+      "note": "The audit checks retained files; acquisition-time duplicates are preserved here from the acquisition report."
+    }
+  },
+  "annotations": {
+    "validatedTrainingObjects": 4187,
+    "issues": {},
+    "classCounts": {
+      "button": 673,
+      "checkbox": 18,
+      "container": 42,
+      "image": 823,
+      "link": 1203,
+      "navigation": 171,
+      "radio": 12,
+      "select": 18,
+      "text": 1179,
+      "text_input": 48
+    },
+    "classPercentages": {
+      "button": 16.0736,
+      "checkbox": 0.4299,
+      "container": 1.0031,
+      "image": 19.6561,
+      "link": 28.7318,
+      "navigation": 4.0841,
+      "radio": 0.2866,
+      "select": 0.4299,
+      "text": 28.1586,
+      "text_input": 1.1464
+    },
+    "sourceClassCounts": {
+      "Alert": 2,
+      "App Icon": 28,
+      "Avatar": 9,
+      "Badge": 37,
+      "Breadcrumb": 2,
+      "Button": 534,
+      "Calendar": 1,
+      "Carousel": 3,
+      "Checkbox": 18,
+      "Column/Browser": 1,
+      "File Icon": 14,
+      "Heading": 250,
+      "Image": 678,
+      "Link": 1225,
+      "List": 6,
+      "List Item": 41,
+      "Logo": 269,
+      "Menu": 101,
+      "Navigation Bar": 26,
+      "Page control": 96,
+      "PopUp Menu": 2,
+      "Progress bar": 9,
+      "Radiobox": 12,
+      "Rating Indicator": 51,
+      "Scroll": 2,
+      "Search Field": 21,
+      "Select": 18,
+      "Slider": 2,
+      "Steppers": 16,
+      "Switch": 7,
+      "Tab": 43,
+      "Text": 991,
+      "Text Input": 30,
+      "Toolbar": 1,
+      "Tooltip": 1,
+      "Utility Button": 149
+    },
+    "sourceClassesMappedIntoObscura": {
+      "button": [
+        "Button",
+        "Utility Button"
+      ],
+      "checkbox": [
+        "Checkbox"
+      ],
+      "container": [
+        "List",
+        "List Item",
+        "Toolbar"
+      ],
+      "image": [
+        "App Icon",
+        "Avatar",
+        "Image",
+        "Logo"
+      ],
+      "link": [
+        "Link"
+      ],
+      "navigation": [
+        "Breadcrumb",
+        "Menu",
+        "Navigation Bar",
+        "Tab"
+      ],
+      "radio": [
+        "Radiobox"
+      ],
+      "select": [
+        "Select"
+      ],
+      "text": [
+        "Badge",
+        "Heading",
+        "Text"
+      ],
+      "text_input": [
+        "Search Field",
+        "Text Input"
+      ]
+    },
+    "unsupportedSourceClasses": {
+      "Alert": 2,
+      "Calendar": 1,
+      "Carousel": 2,
+      "Column/Browser": 1,
+      "File Icon": 14,
+      "Page control": 95,
+      "PopUp Menu": 2,
+      "Progress bar": 9,
+      "Rating Indicator": 50,
+      "Scroll": 2,
+      "Slider": 2,
+      "Steppers": 16,
+      "Switch": 7,
+      "Tooltip": 1
+    }
+  },
+  "outOfBounds": {
+    "total": 305,
+    "clipped": 0,
+    "corrected": 0,
+    "rejectedFromTraining": 305,
+    "retainedForAudit": 305,
+    "positiveIntersectionCandidates": 305,
+    "bySourceClass": {
+      "Button": 7,
+      "Carousel": 1,
+      "Heading": 5,
+      "Image": 150,
+      "Link": 22,
+      "List": 3,
+      "List Item": 3,
+      "Logo": 11,
+      "Navigation Bar": 1,
+      "Page control": 1,
+      "Rating Indicator": 1,
+      "Search Field": 1,
+      "Text": 94,
+      "Text Input": 2,
+      "Utility Button": 3
+    },
+    "decision": "reject_from_training_retain_for_audit",
+    "reason": "Source boxes extend beyond the captured viewport. The pilot does not synthesize clipped targets without trusted source geometry."
+  },
+  "sourceDecisions": {
+    "accepted_mapped_source_annotation": 4187,
+    "out_of_bounds": 305,
+    "rejected_from_training_retained_for_audit": 305,
+    "unsupported_source_class_retained_for_audit": 204
+  },
+  "splits": {
+    "train": {
+      "images": 182,
+      "domains": 182,
+      "objects": 2999,
+      "classCounts": {
+        "button": 499,
+        "checkbox": 14,
+        "container": 25,
+        "image": 645,
+        "link": 832,
+        "navigation": 99,
+        "radio": 4,
+        "select": 11,
+        "text": 832,
+        "text_input": 38
+      },
+      "classPercentages": {
+        "button": 16.6389,
+        "checkbox": 0.4668,
+        "container": 0.8336,
+        "image": 21.5072,
+        "link": 27.7426,
+        "navigation": 3.3011,
+        "radio": 0.1334,
+        "select": 0.3668,
+        "text": 27.7426,
+        "text_input": 1.2671
+      }
+    },
+    "val": {
+      "images": 35,
+      "domains": 35,
+      "objects": 579,
+      "classCounts": {
+        "button": 94,
+        "container": 8,
+        "image": 92,
+        "link": 185,
+        "navigation": 27,
+        "radio": 6,
+        "select": 3,
+        "text": 160,
+        "text_input": 4
+      },
+      "classPercentages": {
+        "button": 16.2349,
+        "container": 1.3817,
+        "image": 15.8895,
+        "link": 31.9516,
+        "navigation": 4.6632,
+        "radio": 1.0363,
+        "select": 0.5181,
+        "text": 27.6339,
+        "text_input": 0.6908
+      }
+    },
+    "test": {
+      "images": 36,
+      "domains": 36,
+      "objects": 609,
+      "classCounts": {
+        "button": 80,
+        "checkbox": 4,
+        "container": 9,
+        "image": 86,
+        "link": 186,
+        "navigation": 45,
+        "radio": 2,
+        "select": 4,
+        "text": 187,
+        "text_input": 6
+      },
+      "classPercentages": {
+        "button": 13.1363,
+        "checkbox": 0.6568,
+        "container": 1.4778,
+        "image": 14.1215,
+        "link": 30.5419,
+        "navigation": 7.3892,
+        "radio": 0.3284,
+        "select": 0.6568,
+        "text": 30.7061,
+        "text_input": 0.9852
+      }
+    }
+  },
+  "splitLeakage": {
+    "domainOverlap": {},
+    "domainAware": true,
+    "note": "A domain is assigned to one split by stable_split; this report checks the resulting manifest for overlap."
+  },
+  "domains": {
+    "unique": 253,
+    "screenshotsPerDomain": {
+      "0-birds.com": 1,
+      "0-sense.com": 1,
+      "0-to-9.nl": 1,
+      "001.co.za": 1,
+      "0011.one": 1,
+      "001mobile.com": 1,
+      "001skincare.com": 1,
+      "001yourtranslationservice.com": 1,
+      "0024watchworld.com": 1,
+      "003llc.com": 1,
+      "0048.cz": 1,
+      "007containers.com.au": 1,
+      "007marketing.com": 1,
+      "0086755.net": 1,
+      "00master.com": 1,
+      "01.rs": 1,
+      "010.ie": 1,
+      "0100campus.com": 1,
+      "0101design.com": 1,
+      "010housing.nu": 1,
+      "010notaris.nl": 1,
+      "018.co.il": 1,
+      "01agency.co.uk": 1,
+      "01booster.co.jp": 1,
+      "01com.com": 1,
+      "01digital.es": 1,
+      "01film.tv": 1,
+      "01insurance.com": 1,
+      "01objects.com": 1,
+      "01rabbit.it": 1,
+      "01s.it": 1,
+      "01solutions.com": 1,
+      "01st.com": 1,
+      "01synergy.com": 1,
+      "01systems.co.uk": 1,
+      "01technologies.com": 1,
+      "01tecnologia.com.br": 1,
+      "01tribe.com": 1,
+      "01vc.com": 1,
+      "01ventures.com": 1,
+      "01webstudio.com": 1,
+      "0200am.com": 1,
+      "0209design.nl": 1,
+      "020crew.nl": 1,
+      "020gitaarles.nl": 1,
+      "020mag.com": 1,
+      "020makelaars.nl": 1,
+      "020media.com": 1,
+      "021.rs": 1,
+      "021informatics.com": 1,
+      "021inovacao.com.br": 1,
+      "021magazine.co.za": 1,
+      "02arch.it": 1,
+      "02landskap.se": 1,
+      "02pd.it": 1,
+      "02wellness.com": 1,
+      "030-workstation.de": 1,
+      "0318smartoffice.com": 1,
+      "0323productions.com": 1,
+      "032c.com": 1,
+      "032design.co.uk": 1,
+      "032designltd.com": 1,
+      "034motorsport.com": 1,
+      "03july.com": 1,
+      "03webdesign.nl": 1,
+      "040.se": 1,
+      "0437arch.com": 1,
+      "045bewind.nl": 1,
+      "045juridisch.nl": 1,
+      "04werkt.nl": 1,
+      "05.ru": 1,
+      "0508tempfence.co.nz": 1,
+      "050vastgoedbeheer.nl": 1,
+      "0526.co.za": 1,
+      "052b.com": 1,
+      "055recruit.com": 1,
+      "05am.com": 1,
+      "05creative.com": 1,
+      "05directmail.com": 1,
+      "05estudio.com": 1,
+      "05media.com": 1,
+      "060tech.com": 1,
+      "06media.co.uk": 1,
+      "0700.se": 1,
+      "0711.net": 1,
+      "072design.nl": 1,
+      "07373.no": 1,
+      "073meetingcompany.nl": 1,
+      "07arq.com.ar": 1,
+      "07globalan.com": 1,
+      "0800handyman.co.uk": 1,
+      "0800prowash.co.nz": 1,
+      "0800repairgas.co.uk": 1,
+      "08023.es": 1,
+      "080arq.com": 1,
+      "080digital.com": 1,
+      "080formacion.com": 1,
+      "080realestate.com": 1,
+      "0815architekten.ch": 1,
+      "089-schluesseldienst.com": 1,
+      "08design.com.br": 1,
+      "08uk.co.uk": 1,
+      "0930.nl": 1,
+      "095design.com.br": 1,
+      "0advisors.com": 1,
+      "0and1.co.uk": 1,
+      "0and1media.com": 1,
+      "0db.pl": 1,
+      "0degreeconsulting.com": 1,
+      "0dettes.com": 1,
+      "0ec.es": 1,
+      "0entropy.nl": 1,
+      "0heads.com": 1,
+      "0musi.com": 1,
+      "0production.fr": 1,
+      "0rhplus.pl": 1,
+      "0smosis.com": 1,
+      "0tid.se": 1,
+      "0to60musicservices.com": 1,
+      "0trace.com": 1,
+      "0turn.com": 1,
+      "0twomaintenance.co.uk": 1,
+      "0x1-software.com": 1,
+      "0x7a69.com": 1,
+      "0xbase.com": 1,
+      "0xdeadfa11.net": 1,
+      "1-2-1hospitality.com": 1,
+      "1-2-3-invest.de": 1,
+      "1-2stepentertainment.com": 1,
+      "1-54.com": 1,
+      "1-800-dryclean.com": 1,
+      "1-800-oncologist.com": 1,
+      "1-800boardup.com": 1,
+      "1-800support.com": 1,
+      "1-888-ohiocomp.com": 1,
+      "1-act.com": 1,
+      "1-alliance.com": 1,
+      "1-altitude.com": 1,
+      "1-c.co.uk": 1,
+      "1-call.com.au": 1,
+      "1-callstaffing.com": 1,
+      "1-cyber.com": 1,
+      "1-degree.ca": 1,
+      "1-earth.com": 1,
+      "1-ent.com": 1,
+      "1-hp.org": 1,
+      "1-januari.nl": 1,
+      "1-light.eu": 1,
+      "1-louder.com": 1,
+      "1-main.com": 1,
+      "1-metro.com": 1,
+      "1-ml.com": 1,
+      "1-more-thing.com": 1,
+      "1-orient.com": 1,
+      "1-pkhv.cz": 1,
+      "1-prozent.ch": 1,
+      "1-qc.com": 1,
+      "1-ring.net": 1,
+      "1-tcl.de": 1,
+      "1-ted.com": 1,
+      "1-vision.nl": 1,
+      "10-11cht.co.uk": 1,
+      "10-19architecture.com": 1,
+      "10-31.com": 1,
+      "10-32guitars.com": 1,
+      "10-40.com": 1,
+      "10-8retrofit.com": 1,
+      "10-eighty.com": 1,
+      "10-xl.nl": 1,
+      "10.ua": 1,
+      "100-beste-plakate.de": 1,
+      "100-days.org": 1,
+      "100-dc.com": 1,
+      "100-tage-cusa.de": 1,
+      "100.nl": 1,
+      "1000001labs.org": 1,
+      "10000cellphones.com": 1,
+      "10000footview.com": 1,
+      "10000ft.com": 1,
+      "10000strong.org": 1,
+      "10000ways.dk": 1,
+      "1000buddhas.co": 1,
+      "1000bulbs.com": 1,
+      "1000chairs.com.au": 1,
+      "1000clearresults.com": 1,
+      "1000club.biz": 1,
+      "1000deplanuri.ro": 1,
+      "1000digits.com": 1,
+      "1000dots.com": 1,
+      "1000drawingsamsterdam.nl": 1,
+      "1000expert.com": 1,
+      "1000extra.com": 1,
+      "1000fof.org": 1,
+      "1000friends.es": 1,
+      "1000generations.com": 1,
+      "1000grad.de": 1,
+      "1000headhunter.de": 1,
+      "1000islandsenvironmentalcenter.org": 1,
+      "1000islandsplayhouse.com": 1,
+      "1000islandsrv.com": 1,
+      "1000jobboersen.de": 1,
+      "1000mabrouk.com": 1,
+      "1000marcas.com.br": 1,
+      "1000miles.biz": 1,
+      "1000minds.com": 1,
+      "1000museums.com": 1,
+      "1000oaksbarrel.com": 1,
+      "1000peacewomen.org": 1,
+      "1000realities.pl": 1,
+      "1000skiesinc.com": 1,
+      "1000tea.hu": 1,
+      "1000visages.fr": 1,
+      "1000wordsmagazine.com": 1,
+      "1001-adresses.fr": 1,
+      "1001atmosphera.com": 1,
+      "1001clicks.com.br": 1,
+      "1001enseignes.com": 1,
+      "1001fenetres.com": 1,
+      "1001fotolijsten.nl": 1,
+      "1001frag.com": 1,
+      "1001hochzeiten.de": 1,
+      "1001ict.nl": 1,
+      "1001innovations.com": 1,
+      "1001inventions.com": 1,
+      "1001organic.com": 1,
+      "1001piles.com": 1,
+      "1001reise.net": 1,
+      "1001tuinhuisjes.nl": 1,
+      "1001ventures.com": 1,
+      "1001vieshabitat.fr": 1,
+      "1001websolutions.com": 1,
+      "1001worlds.com": 1,
+      "100animais.com.br": 1,
+      "100automoto.tv": 1,
+      "100autori.it": 1,
+      "100blackmen.org": 1,
+      "100blackmenba.org": 1,
+      "100blackmenhou.org": 1,
+      "100blackmenkc.com": 1,
+      "100blackmenofcharlotte.org": 1,
+      "100blackmenomaha.org": 1,
+      "100blackmensf.org": 1,
+      "100bmol.org.uk": 1,
+      "100capri.com": 1,
+      "100carbonneutral.com": 1,
+      "100creations.com": 1,
+      "100days.de": 1,
+      "100daysinappalachia.com": 1,
+      "100daysofchildcareprogramming.blogspot.ca": 1,
+      "100daysofimpact.org": 1,
+      "100degreeperfumes.com": 1,
+      "100dental.es": 1,
+      "100eight.com": 1
+    },
+    "objectsPerDomain": {
+      "0-birds.com": 10,
+      "0-sense.com": 36,
+      "0-to-9.nl": 14,
+      "001.co.za": 27,
+      "0011.one": 24,
+      "001mobile.com": 9,
+      "001skincare.com": 16,
+      "001yourtranslationservice.com": 32,
+      "0024watchworld.com": 17,
+      "003llc.com": 13,
+      "0048.cz": 7,
+      "007containers.com.au": 15,
+      "007marketing.com": 35,
+      "0086755.net": 1,
+      "00master.com": 31,
+      "01.rs": 10,
+      "010.ie": 46,
+      "0100campus.com": 19,
+      "0101design.com": 11,
+      "010housing.nu": 4,
+      "010notaris.nl": 30,
+      "018.co.il": 3,
+      "01agency.co.uk": 25,
+      "01booster.co.jp": 16,
+      "01com.com": 16,
+      "01digital.es": 15,
+      "01film.tv": 17,
+      "01insurance.com": 28,
+      "01objects.com": 20,
+      "01rabbit.it": 22,
+      "01s.it": 26,
+      "01solutions.com": 8,
+      "01st.com": 8,
+      "01synergy.com": 16,
+      "01systems.co.uk": 30,
+      "01technologies.com": 10,
+      "01tecnologia.com.br": 15,
+      "01tribe.com": 23,
+      "01vc.com": 14,
+      "01ventures.com": 9,
+      "01webstudio.com": 14,
+      "0200am.com": 10,
+      "0209design.nl": 12,
+      "020crew.nl": 17,
+      "020gitaarles.nl": 9,
+      "020mag.com": 32,
+      "020makelaars.nl": 16,
+      "020media.com": 221,
+      "021.rs": 15,
+      "021informatics.com": 54,
+      "021inovacao.com.br": 8,
+      "021magazine.co.za": 22,
+      "02arch.it": 21,
+      "02landskap.se": 9,
+      "02pd.it": 26,
+      "02wellness.com": 45,
+      "030-workstation.de": 23,
+      "0318smartoffice.com": 18,
+      "0323productions.com": 4,
+      "032c.com": 10,
+      "032design.co.uk": 12,
+      "032designltd.com": 11,
+      "034motorsport.com": 36,
+      "03july.com": 15,
+      "03webdesign.nl": 12,
+      "040.se": 12,
+      "0437arch.com": 15,
+      "045bewind.nl": 31,
+      "045juridisch.nl": 1,
+      "04werkt.nl": 18,
+      "05.ru": 61,
+      "0508tempfence.co.nz": 24,
+      "050vastgoedbeheer.nl": 13,
+      "0526.co.za": 1,
+      "052b.com": 14,
+      "055recruit.com": 10,
+      "05am.com": 7,
+      "05creative.com": 15,
+      "05directmail.com": 18,
+      "05estudio.com": 18,
+      "05media.com": 7,
+      "060tech.com": 10,
+      "06media.co.uk": 8,
+      "0700.se": 15,
+      "0711.net": 2,
+      "072design.nl": 14,
+      "07373.no": 16,
+      "073meetingcompany.nl": 11,
+      "07arq.com.ar": 6,
+      "07globalan.com": 7,
+      "0800handyman.co.uk": 27,
+      "0800prowash.co.nz": 25,
+      "0800repairgas.co.uk": 24,
+      "08023.es": 14,
+      "080arq.com": 12,
+      "080digital.com": 13,
+      "080formacion.com": 28,
+      "080realestate.com": 11,
+      "0815architekten.ch": 33,
+      "089-schluesseldienst.com": 27,
+      "08design.com.br": 5,
+      "08uk.co.uk": 35,
+      "0930.nl": 2,
+      "095design.com.br": 16,
+      "0advisors.com": 8,
+      "0and1.co.uk": 6,
+      "0and1media.com": 10,
+      "0db.pl": 24,
+      "0degreeconsulting.com": 20,
+      "0dettes.com": 4,
+      "0ec.es": 7,
+      "0entropy.nl": 14,
+      "0heads.com": 4,
+      "0musi.com": 1,
+      "0production.fr": 7,
+      "0rhplus.pl": 7,
+      "0smosis.com": 12,
+      "0tid.se": 9,
+      "0to60musicservices.com": 4,
+      "0trace.com": 10,
+      "0turn.com": 8,
+      "0twomaintenance.co.uk": 2,
+      "0x1-software.com": 16,
+      "0x7a69.com": 15,
+      "0xbase.com": 43,
+      "0xdeadfa11.net": 3,
+      "1-2-1hospitality.com": 5,
+      "1-2-3-invest.de": 12,
+      "1-2stepentertainment.com": 7,
+      "1-54.com": 9,
+      "1-800-dryclean.com": 15,
+      "1-800-oncologist.com": 6,
+      "1-800boardup.com": 10,
+      "1-800support.com": 18,
+      "1-888-ohiocomp.com": 12,
+      "1-act.com": 36,
+      "1-alliance.com": 7,
+      "1-altitude.com": 3,
+      "1-c.co.uk": 26,
+      "1-call.com.au": 36,
+      "1-callstaffing.com": 15,
+      "1-cyber.com": 11,
+      "1-degree.ca": 17,
+      "1-earth.com": 2,
+      "1-ent.com": 4,
+      "1-hp.org": 1,
+      "1-januari.nl": 14,
+      "1-light.eu": 19,
+      "1-louder.com": 12,
+      "1-main.com": 12,
+      "1-metro.com": 21,
+      "1-ml.com": 12,
+      "1-more-thing.com": 14,
+      "1-orient.com": 11,
+      "1-pkhv.cz": 31,
+      "1-prozent.ch": 9,
+      "1-qc.com": 4,
+      "1-ring.net": 5,
+      "1-tcl.de": 25,
+      "1-ted.com": 13,
+      "1-vision.nl": 28,
+      "10-11cht.co.uk": 21,
+      "10-19architecture.com": 6,
+      "10-31.com": 13,
+      "10-32guitars.com": 17,
+      "10-40.com": 1,
+      "10-8retrofit.com": 8,
+      "10-eighty.com": 10,
+      "10-xl.nl": 24,
+      "10.ua": 25,
+      "100-beste-plakate.de": 7,
+      "100-days.org": 15,
+      "100-dc.com": 6,
+      "100-tage-cusa.de": 6,
+      "100.nl": 11,
+      "1000001labs.org": 6,
+      "10000cellphones.com": 4,
+      "10000footview.com": 4,
+      "10000ft.com": 6,
+      "10000strong.org": 6,
+      "10000ways.dk": 4,
+      "1000buddhas.co": 8,
+      "1000bulbs.com": 22,
+      "1000chairs.com.au": 7,
+      "1000clearresults.com": 24,
+      "1000club.biz": 29,
+      "1000deplanuri.ro": 22,
+      "1000digits.com": 11,
+      "1000dots.com": 14,
+      "1000drawingsamsterdam.nl": 27,
+      "1000expert.com": 16,
+      "1000extra.com": 8,
+      "1000fof.org": 9,
+      "1000friends.es": 28,
+      "1000generations.com": 10,
+      "1000grad.de": 11,
+      "1000headhunter.de": 16,
+      "1000islandsenvironmentalcenter.org": 24,
+      "1000islandsplayhouse.com": 10,
+      "1000islandsrv.com": 42,
+      "1000jobboersen.de": 21,
+      "1000mabrouk.com": 9,
+      "1000marcas.com.br": 33,
+      "1000miles.biz": 10,
+      "1000minds.com": 18,
+      "1000museums.com": 12,
+      "1000oaksbarrel.com": 24,
+      "1000peacewomen.org": 39,
+      "1000realities.pl": 5,
+      "1000skiesinc.com": 9,
+      "1000tea.hu": 13,
+      "1000visages.fr": 22,
+      "1000wordsmagazine.com": 25,
+      "1001-adresses.fr": 18,
+      "1001atmosphera.com": 1,
+      "1001clicks.com.br": 6,
+      "1001enseignes.com": 10,
+      "1001fenetres.com": 21,
+      "1001fotolijsten.nl": 6,
+      "1001frag.com": 16,
+      "1001hochzeiten.de": 27,
+      "1001ict.nl": 21,
+      "1001innovations.com": 34,
+      "1001inventions.com": 24,
+      "1001organic.com": 18,
+      "1001piles.com": 12,
+      "1001reise.net": 15,
+      "1001tuinhuisjes.nl": 6,
+      "1001ventures.com": 18,
+      "1001vieshabitat.fr": 20,
+      "1001websolutions.com": 9,
+      "1001worlds.com": 12,
+      "100animais.com.br": 13,
+      "100automoto.tv": 12,
+      "100autori.it": 26,
+      "100blackmen.org": 16,
+      "100blackmenba.org": 23,
+      "100blackmenhou.org": 12,
+      "100blackmenkc.com": 8,
+      "100blackmenofcharlotte.org": 15,
+      "100blackmenomaha.org": 12,
+      "100blackmensf.org": 14,
+      "100bmol.org.uk": 16,
+      "100capri.com": 29,
+      "100carbonneutral.com": 14,
+      "100creations.com": 16,
+      "100days.de": 19,
+      "100daysinappalachia.com": 14,
+      "100daysofchildcareprogramming.blogspot.ca": 10,
+      "100daysofimpact.org": 45,
+      "100degreeperfumes.com": 18,
+      "100dental.es": 29,
+      "100eight.com": 12
+    },
+    "classCountsByDomain": {
+      "0-birds.com": {
+        "button": 1,
+        "image": 1,
+        "link": 4,
+        "navigation": 2,
+        "text": 2
+      },
+      "0-sense.com": {
+        "button": 6,
+        "image": 7,
+        "link": 10,
+        "text": 13
+      },
+      "0-to-9.nl": {
+        "button": 3,
+        "image": 2,
+        "link": 4,
+        "navigation": 1,
+        "text": 4
+      },
+      "001.co.za": {
+        "button": 5,
+        "image": 1,
+        "link": 10,
+        "navigation": 7,
+        "text": 4
+      },
+      "0011.one": {
+        "button": 2,
+        "image": 2,
+        "link": 13,
+        "text": 7
+      },
+      "001mobile.com": {
+        "button": 2,
+        "image": 2,
+        "link": 3,
+        "text": 2
+      },
+      "001skincare.com": {
+        "button": 3,
+        "image": 1,
+        "navigation": 1,
+        "select": 4,
+        "text": 6,
+        "text_input": 1
+      },
+      "001yourtranslationservice.com": {
+        "button": 3,
+        "image": 6,
+        "link": 1,
+        "navigation": 3,
+        "select": 2,
+        "text": 16,
+        "text_input": 1
+      },
+      "0024watchworld.com": {
+        "button": 3,
+        "container": 1,
+        "text": 12,
+        "text_input": 1
+      },
+      "003llc.com": {
+        "button": 2,
+        "image": 1,
+        "link": 5,
+        "text": 5
+      },
+      "0048.cz": {
+        "button": 2,
+        "image": 1,
+        "navigation": 3,
+        "text": 1
+      },
+      "007containers.com.au": {
+        "image": 4,
+        "link": 2,
+        "text": 9
+      },
+      "007marketing.com": {
+        "button": 2,
+        "image": 1,
+        "link": 13,
+        "navigation": 12,
+        "text": 6,
+        "text_input": 1
+      },
+      "0086755.net": {
+        "container": 1
+      },
+      "00master.com": {
+        "container": 7,
+        "image": 9,
+        "link": 9,
+        "text": 6
+      },
+      "01.rs": {
+        "button": 1,
+        "image": 2,
+        "link": 3,
+        "text": 4
+      },
+      "010.ie": {
+        "button": 8,
+        "image": 10,
+        "link": 5,
+        "navigation": 2,
+        "text": 20,
+        "text_input": 1
+      },
+      "0100campus.com": {
+        "button": 4,
+        "image": 8,
+        "link": 1,
+        "text": 6
+      },
+      "0101design.com": {
+        "button": 2,
+        "image": 1,
+        "link": 6,
+        "text": 2
+      },
+      "010housing.nu": {
+        "image": 1,
+        "text": 3
+      },
+      "010notaris.nl": {
+        "button": 7,
+        "image": 5,
+        "link": 10,
+        "text": 8
+      },
+      "018.co.il": {
+        "button": 1,
+        "text": 2
+      },
+      "01agency.co.uk": {
+        "button": 5,
+        "image": 3,
+        "link": 7,
+        "navigation": 1,
+        "text": 9
+      },
+      "01booster.co.jp": {
+        "button": 3,
+        "image": 2,
+        "link": 6,
+        "navigation": 1,
+        "text": 4
+      },
+      "01com.com": {
+        "button": 5,
+        "image": 1,
+        "link": 7,
+        "text": 3
+      },
+      "01digital.es": {
+        "button": 1,
+        "image": 2,
+        "link": 5,
+        "navigation": 4,
+        "text": 3
+      },
+      "01film.tv": {
+        "button": 1,
+        "container": 4,
+        "image": 2,
+        "link": 5,
+        "text": 5
+      },
+      "01insurance.com": {
+        "button": 4,
+        "image": 6,
+        "link": 9,
+        "navigation": 2,
+        "text": 7
+      },
+      "01objects.com": {
+        "button": 3,
+        "image": 3,
+        "link": 7,
+        "text": 7
+      },
+      "01rabbit.it": {
+        "button": 4,
+        "image": 4,
+        "link": 10,
+        "text": 4
+      },
+      "01s.it": {
+        "button": 7,
+        "image": 2,
+        "link": 4,
+        "text": 13
+      },
+      "01solutions.com": {
+        "button": 1,
+        "checkbox": 1,
+        "image": 1,
+        "text": 5
+      },
+      "01st.com": {
+        "button": 1,
+        "image": 2,
+        "link": 5
+      },
+      "01synergy.com": {
+        "button": 4,
+        "checkbox": 1,
+        "image": 1,
+        "text": 6,
+        "text_input": 4
+      },
+      "01systems.co.uk": {
+        "button": 7,
+        "image": 9,
+        "link": 6,
+        "text": 8
+      },
+      "01technologies.com": {
+        "button": 1,
+        "image": 2,
+        "link": 3,
+        "text": 4
+      },
+      "01tecnologia.com.br": {
+        "button": 4,
+        "image": 2,
+        "text": 9
+      },
+      "01tribe.com": {
+        "button": 1,
+        "image": 1,
+        "link": 5,
+        "text": 16
+      },
+      "01vc.com": {
+        "button": 1,
+        "image": 1,
+        "link": 2,
+        "text": 10
+      },
+      "01ventures.com": {
+        "button": 3,
+        "image": 1,
+        "link": 3,
+        "text": 2
+      },
+      "01webstudio.com": {
+        "button": 2,
+        "image": 1,
+        "link": 9,
+        "text": 2
+      },
+      "0200am.com": {
+        "container": 2,
+        "image": 1,
+        "link": 1,
+        "text": 6
+      },
+      "0209design.nl": {
+        "button": 2,
+        "image": 1,
+        "link": 6,
+        "text": 3
+      },
+      "020crew.nl": {
+        "button": 6,
+        "image": 1,
+        "link": 9,
+        "text": 1
+      },
+      "020gitaarles.nl": {
+        "container": 1,
+        "image": 1,
+        "link": 2,
+        "text": 5
+      },
+      "020mag.com": {
+        "button": 2,
+        "image": 12,
+        "link": 11,
+        "text": 6,
+        "text_input": 1
+      },
+      "020makelaars.nl": {
+        "button": 6,
+        "image": 1,
+        "link": 6,
+        "text": 3
+      },
+      "020media.com": {
+        "button": 1,
+        "image": 214,
+        "text": 6
+      },
+      "021.rs": {
+        "button": 2,
+        "image": 1,
+        "link": 10,
+        "text": 2
+      },
+      "021informatics.com": {
+        "button": 5,
+        "image": 22,
+        "link": 8,
+        "navigation": 3,
+        "text": 16
+      },
+      "021inovacao.com.br": {
+        "image": 1,
+        "link": 5,
+        "navigation": 1,
+        "text": 1
+      },
+      "021magazine.co.za": {
+        "image": 4,
+        "link": 5,
+        "text": 13
+      },
+      "02arch.it": {
+        "button": 7,
+        "image": 8,
+        "link": 1,
+        "text": 5
+      },
+      "02landskap.se": {
+        "image": 4,
+        "link": 4,
+        "text": 1
+      },
+      "02pd.it": {
+        "image": 2,
+        "link": 17,
+        "text": 6,
+        "text_input": 1
+      },
+      "02wellness.com": {
+        "button": 3,
+        "checkbox": 3,
+        "image": 17,
+        "link": 2,
+        "radio": 2,
+        "text": 18
+      },
+      "030-workstation.de": {
+        "button": 5,
+        "image": 1,
+        "link": 8,
+        "text": 7,
+        "text_input": 2
+      },
+      "0318smartoffice.com": {
+        "button": 4,
+        "image": 1,
+        "link": 5,
+        "text": 5,
+        "text_input": 3
+      },
+      "0323productions.com": {
+        "button": 1,
+        "image": 1,
+        "text": 2
+      },
+      "032c.com": {
+        "button": 3,
+        "image": 2,
+        "link": 2,
+        "text": 3
+      },
+      "032design.co.uk": {
+        "button": 3,
+        "image": 2,
+        "link": 4,
+        "text": 3
+      },
+      "032designltd.com": {
+        "image": 3,
+        "link": 7,
+        "text": 1
+      },
+      "034motorsport.com": {
+        "button": 8,
+        "image": 1,
+        "link": 15,
+        "navigation": 2,
+        "select": 6,
+        "text": 3,
+        "text_input": 1
+      },
+      "03july.com": {
+        "button": 1,
+        "image": 2,
+        "link": 6,
+        "navigation": 4,
+        "text": 2
+      },
+      "03webdesign.nl": {
+        "image": 2,
+        "link": 7,
+        "text": 3
+      },
+      "040.se": {
+        "button": 4,
+        "image": 2,
+        "link": 2,
+        "text": 4
+      },
+      "0437arch.com": {
+        "button": 2,
+        "image": 3,
+        "navigation": 8,
+        "text": 2
+      },
+      "045bewind.nl": {
+        "button": 10,
+        "image": 5,
+        "link": 6,
+        "navigation": 1,
+        "text": 9
+      },
+      "045juridisch.nl": {
+        "text": 1
+      },
+      "04werkt.nl": {
+        "button": 4,
+        "checkbox": 2,
+        "image": 2,
+        "link": 6,
+        "navigation": 1,
+        "text": 3
+      },
+      "05.ru": {
+        "button": 9,
+        "image": 13,
+        "link": 27,
+        "text": 11,
+        "text_input": 1
+      },
+      "0508tempfence.co.nz": {
+        "button": 7,
+        "image": 1,
+        "link": 8,
+        "navigation": 4,
+        "text": 2,
+        "text_input": 2
+      },
+      "050vastgoedbeheer.nl": {
+        "button": 2,
+        "image": 1,
+        "link": 7,
+        "text": 3
+      },
+      "0526.co.za": {
+        "text": 1
+      },
+      "052b.com": {
+        "button": 3,
+        "image": 1,
+        "link": 7,
+        "text": 3
+      },
+      "055recruit.com": {
+        "button": 4,
+        "image": 1,
+        "text": 5
+      },
+      "05am.com": {
+        "button": 1,
+        "image": 3,
+        "link": 1,
+        "navigation": 1,
+        "select": 1
+      },
+      "05creative.com": {
+        "button": 3,
+        "image": 1,
+        "link": 5,
+        "text": 6
+      },
+      "05directmail.com": {
+        "container": 9,
+        "image": 1,
+        "text": 8
+      },
+      "05estudio.com": {
+        "button": 3,
+        "image": 1,
+        "link": 9,
+        "navigation": 5
+      },
+      "05media.com": {
+        "button": 1,
+        "image": 1,
+        "link": 5
+      },
+      "060tech.com": {
+        "button": 2,
+        "image": 2,
+        "link": 1,
+        "navigation": 1,
+        "text": 4
+      },
+      "06media.co.uk": {
+        "button": 1,
+        "image": 2,
+        "link": 2,
+        "navigation": 1,
+        "text": 2
+      },
+      "0700.se": {
+        "button": 2,
+        "image": 5,
+        "link": 4,
+        "text": 4
+      },
+      "0711.net": {
+        "button": 1,
+        "link": 1
+      },
+      "072design.nl": {
+        "button": 3,
+        "image": 2,
+        "link": 5,
+        "text": 4
+      },
+      "07373.no": {
+        "button": 4,
+        "image": 2,
+        "link": 5,
+        "navigation": 1,
+        "text": 4
+      },
+      "073meetingcompany.nl": {
+        "button": 4,
+        "image": 1,
+        "link": 4,
+        "text": 2
+      },
+      "07arq.com.ar": {
+        "image": 5,
+        "link": 1
+      },
+      "07globalan.com": {
+        "button": 3,
+        "link": 1,
+        "navigation": 1,
+        "text": 2
+      },
+      "0800handyman.co.uk": {
+        "button": 6,
+        "image": 2,
+        "link": 13,
+        "text": 6
+      },
+      "0800prowash.co.nz": {
+        "button": 3,
+        "image": 5,
+        "link": 14,
+        "text": 3
+      },
+      "0800repairgas.co.uk": {
+        "button": 7,
+        "image": 3,
+        "link": 8,
+        "text": 6
+      },
+      "08023.es": {
+        "button": 3,
+        "image": 1,
+        "link": 7,
+        "navigation": 1,
+        "text": 2
+      },
+      "080arq.com": {
+        "button": 3,
+        "image": 1,
+        "link": 6,
+        "text": 2
+      },
+      "080digital.com": {
+        "image": 2,
+        "link": 8,
+        "navigation": 1,
+        "text": 2
+      },
+      "080formacion.com": {
+        "button": 10,
+        "image": 1,
+        "link": 11,
+        "text": 6
+      },
+      "080realestate.com": {
+        "button": 2,
+        "image": 1,
+        "link": 6,
+        "text": 2
+      },
+      "0815architekten.ch": {
+        "image": 24,
+        "link": 6,
+        "text": 3
+      },
+      "089-schluesseldienst.com": {
+        "button": 2,
+        "image": 5,
+        "link": 8,
+        "navigation": 4,
+        "text": 7,
+        "text_input": 1
+      },
+      "08design.com.br": {
+        "button": 1,
+        "image": 1,
+        "text": 3
+      },
+      "08uk.co.uk": {
+        "button": 9,
+        "image": 2,
+        "link": 18,
+        "text": 5,
+        "text_input": 1
+      },
+      "0930.nl": {
+        "text": 2
+      },
+      "095design.com.br": {
+        "button": 3,
+        "image": 1,
+        "link": 7,
+        "text": 5
+      },
+      "0advisors.com": {
+        "button": 1,
+        "checkbox": 1,
+        "image": 1,
+        "text": 5
+      },
+      "0and1.co.uk": {
+        "button": 1,
+        "image": 1,
+        "link": 3,
+        "text": 1
+      },
+      "0and1media.com": {
+        "button": 1,
+        "link": 4,
+        "text": 5
+      },
+      "0db.pl": {
+        "button": 3,
+        "image": 3,
+        "link": 8,
+        "text": 9,
+        "text_input": 1
+      },
+      "0degreeconsulting.com": {
+        "button": 8,
+        "image": 1,
+        "link": 6,
+        "text": 5
+      },
+      "0dettes.com": {
+        "image": 1,
+        "link": 1,
+        "text": 2
+      },
+      "0ec.es": {
+        "button": 2,
+        "image": 1,
+        "link": 2,
+        "text": 2
+      },
+      "0entropy.nl": {
+        "button": 3,
+        "image": 2,
+        "link": 6,
+        "text": 3
+      },
+      "0heads.com": {
+        "link": 1,
+        "text": 3
+      },
+      "0musi.com": {
+        "image": 1
+      },
+      "0production.fr": {
+        "button": 2,
+        "image": 2,
+        "navigation": 1,
+        "text": 2
+      },
+      "0rhplus.pl": {
+        "button": 2,
+        "link": 1,
+        "navigation": 1,
+        "text": 3
+      },
+      "0smosis.com": {
+        "button": 2,
+        "image": 1,
+        "link": 3,
+        "text": 6
+      },
+      "0tid.se": {
+        "button": 1,
+        "image": 1,
+        "link": 5,
+        "text": 2
+      },
+      "0to60musicservices.com": {
+        "button": 1,
+        "image": 1,
+        "text": 2
+      },
+      "0trace.com": {
+        "button": 1,
+        "image": 2,
+        "link": 3,
+        "text": 4
+      },
+      "0turn.com": {
+        "checkbox": 1,
+        "link": 2,
+        "text": 5
+      },
+      "0twomaintenance.co.uk": {
+        "image": 1,
+        "navigation": 1
+      },
+      "0x1-software.com": {
+        "image": 4,
+        "link": 10,
+        "text": 2
+      },
+      "0x7a69.com": {
+        "button": 1,
+        "image": 3,
+        "link": 1,
+        "text": 10
+      },
+      "0xbase.com": {
+        "button": 3,
+        "checkbox": 4,
+        "image": 9,
+        "link": 4,
+        "radio": 4,
+        "text": 19
+      },
+      "0xdeadfa11.net": {
+        "image": 1,
+        "link": 1,
+        "text": 1
+      },
+      "1-2-1hospitality.com": {
+        "button": 2,
+        "image": 1,
+        "text": 2
+      },
+      "1-2-3-invest.de": {
+        "button": 3,
+        "image": 1,
+        "link": 6,
+        "text": 2
+      },
+      "1-2stepentertainment.com": {
+        "image": 1,
+        "link": 6
+      },
+      "1-54.com": {
+        "button": 2,
+        "image": 1,
+        "link": 6
+      },
+      "1-800-dryclean.com": {
+        "button": 2,
+        "image": 2,
+        "link": 3,
+        "navigation": 3,
+        "text": 5
+      },
+      "1-800-oncologist.com": {
+        "image": 1,
+        "link": 2,
+        "text": 3
+      },
+      "1-800boardup.com": {
+        "image": 1,
+        "link": 6,
+        "text": 3
+      },
+      "1-800support.com": {
+        "button": 1,
+        "image": 1,
+        "link": 4,
+        "text": 4,
+        "text_input": 8
+      },
+      "1-888-ohiocomp.com": {
+        "button": 1,
+        "image": 2,
+        "link": 1,
+        "navigation": 6,
+        "text": 2
+      },
+      "1-act.com": {
+        "button": 8,
+        "image": 2,
+        "link": 9,
+        "text": 16,
+        "text_input": 1
+      },
+      "1-alliance.com": {
+        "image": 1,
+        "link": 5,
+        "text": 1
+      },
+      "1-altitude.com": {
+        "button": 1,
+        "navigation": 1,
+        "text": 1
+      },
+      "1-c.co.uk": {
+        "image": 7,
+        "link": 3,
+        "navigation": 6,
+        "text": 10
+      },
+      "1-call.com.au": {
+        "button": 6,
+        "image": 1,
+        "link": 10,
+        "text": 19
+      },
+      "1-callstaffing.com": {
+        "image": 2,
+        "link": 9,
+        "text": 4
+      },
+      "1-cyber.com": {
+        "button": 2,
+        "image": 1,
+        "navigation": 1,
+        "text": 7
+      },
+      "1-degree.ca": {
+        "button": 2,
+        "image": 1,
+        "link": 12,
+        "text": 2
+      },
+      "1-earth.com": {
+        "image": 1,
+        "text": 1
+      },
+      "1-ent.com": {
+        "button": 1,
+        "image": 1,
+        "text": 2
+      },
+      "1-hp.org": {
+        "image": 1
+      },
+      "1-januari.nl": {
+        "button": 1,
+        "image": 2,
+        "link": 8,
+        "navigation": 1,
+        "text": 2
+      },
+      "1-light.eu": {
+        "button": 1,
+        "container": 1,
+        "image": 3,
+        "link": 11,
+        "text": 3
+      },
+      "1-louder.com": {
+        "image": 1,
+        "link": 9,
+        "text": 2
+      },
+      "1-main.com": {
+        "button": 4,
+        "image": 1,
+        "link": 5,
+        "text": 2
+      },
+      "1-metro.com": {
+        "button": 2,
+        "image": 6,
+        "link": 7,
+        "text": 6
+      },
+      "1-ml.com": {
+        "button": 2,
+        "image": 1,
+        "link": 5,
+        "text": 4
+      },
+      "1-more-thing.com": {
+        "button": 2,
+        "image": 2,
+        "link": 8,
+        "text": 2
+      },
+      "1-orient.com": {
+        "button": 1,
+        "link": 6,
+        "navigation": 1,
+        "text": 3
+      },
+      "1-pkhv.cz": {
+        "button": 2,
+        "image": 8,
+        "link": 1,
+        "navigation": 5,
+        "text": 15
+      },
+      "1-prozent.ch": {
+        "button": 2,
+        "image": 1,
+        "link": 4,
+        "text": 2
+      },
+      "1-qc.com": {
+        "text": 4
+      },
+      "1-ring.net": {
+        "image": 3,
+        "text": 2
+      },
+      "1-tcl.de": {
+        "button": 7,
+        "image": 2,
+        "link": 12,
+        "text": 4
+      },
+      "1-ted.com": {
+        "button": 2,
+        "image": 1,
+        "link": 5,
+        "text": 5
+      },
+      "1-vision.nl": {
+        "button": 1,
+        "image": 7,
+        "link": 4,
+        "text": 16
+      },
+      "10-11cht.co.uk": {
+        "button": 4,
+        "link": 13,
+        "text": 4
+      },
+      "10-19architecture.com": {
+        "image": 1,
+        "link": 4,
+        "text": 1
+      },
+      "10-31.com": {
+        "button": 5,
+        "image": 2,
+        "link": 6
+      },
+      "10-32guitars.com": {
+        "button": 5,
+        "image": 2,
+        "link": 1,
+        "text": 9
+      },
+      "10-40.com": {
+        "link": 1
+      },
+      "10-8retrofit.com": {
+        "image": 1,
+        "link": 6,
+        "text": 1
+      },
+      "10-eighty.com": {
+        "container": 6,
+        "image": 2,
+        "link": 2
+      },
+      "10-xl.nl": {
+        "button": 8,
+        "image": 1,
+        "link": 10,
+        "text": 5
+      },
+      "10.ua": {
+        "button": 4,
+        "container": 2,
+        "image": 5,
+        "link": 5,
+        "text": 9
+      },
+      "100-beste-plakate.de": {
+        "button": 2,
+        "link": 1,
+        "navigation": 4
+      },
+      "100-days.org": {
+        "image": 4,
+        "link": 3,
+        "text": 8
+      },
+      "100-dc.com": {
+        "image": 1,
+        "link": 5
+      },
+      "100-tage-cusa.de": {
+        "image": 1,
+        "navigation": 2,
+        "text": 3
+      },
+      "100.nl": {
+        "button": 2,
+        "image": 1,
+        "link": 3,
+        "text": 5
+      },
+      "1000001labs.org": {
+        "image": 1,
+        "link": 3,
+        "text": 2
+      },
+      "10000cellphones.com": {
+        "image": 1,
+        "text": 3
+      },
+      "10000footview.com": {
+        "image": 2,
+        "text": 2
+      },
+      "10000ft.com": {
+        "image": 1,
+        "text": 5
+      },
+      "10000strong.org": {
+        "button": 1,
+        "image": 2,
+        "text": 3
+      },
+      "10000ways.dk": {
+        "text": 4
+      },
+      "1000buddhas.co": {
+        "image": 2,
+        "link": 3,
+        "navigation": 1,
+        "text": 2
+      },
+      "1000bulbs.com": {
+        "button": 2,
+        "image": 3,
+        "link": 4,
+        "navigation": 7,
+        "text": 5,
+        "text_input": 1
+      },
+      "1000chairs.com.au": {
+        "image": 1,
+        "link": 1,
+        "navigation": 1,
+        "text": 3,
+        "text_input": 1
+      },
+      "1000clearresults.com": {
+        "image": 4,
+        "link": 3,
+        "text": 17
+      },
+      "1000club.biz": {
+        "button": 6,
+        "image": 4,
+        "link": 12,
+        "text": 7
+      },
+      "1000deplanuri.ro": {
+        "button": 5,
+        "image": 2,
+        "link": 6,
+        "navigation": 1,
+        "text": 6,
+        "text_input": 2
+      },
+      "1000digits.com": {
+        "button": 2,
+        "image": 1,
+        "text": 7,
+        "text_input": 1
+      },
+      "1000dots.com": {
+        "button": 2,
+        "image": 2,
+        "link": 7,
+        "text": 3
+      },
+      "1000drawingsamsterdam.nl": {
+        "button": 2,
+        "image": 4,
+        "link": 13,
+        "text": 8
+      },
+      "1000expert.com": {
+        "button": 1,
+        "checkbox": 1,
+        "image": 5,
+        "link": 1,
+        "text": 8
+      },
+      "1000extra.com": {
+        "button": 1,
+        "checkbox": 1,
+        "image": 1,
+        "text": 5
+      },
+      "1000fof.org": {
+        "button": 1,
+        "image": 1,
+        "link": 6,
+        "text": 1
+      },
+      "1000friends.es": {
+        "button": 3,
+        "image": 2,
+        "link": 16,
+        "text": 7
+      },
+      "1000generations.com": {
+        "button": 1,
+        "image": 2,
+        "link": 3,
+        "text": 4
+      },
+      "1000grad.de": {
+        "button": 3,
+        "image": 1,
+        "link": 1,
+        "text": 6
+      },
+      "1000headhunter.de": {
+        "button": 5,
+        "image": 1,
+        "link": 1,
+        "text": 9
+      },
+      "1000islandsenvironmentalcenter.org": {
+        "button": 2,
+        "image": 3,
+        "link": 10,
+        "navigation": 1,
+        "text": 6,
+        "text_input": 2
+      },
+      "1000islandsplayhouse.com": {
+        "image": 1,
+        "link": 6,
+        "navigation": 2,
+        "text": 1
+      },
+      "1000islandsrv.com": {
+        "button": 8,
+        "image": 9,
+        "link": 5,
+        "navigation": 12,
+        "select": 3,
+        "text": 4,
+        "text_input": 1
+      },
+      "1000jobboersen.de": {
+        "button": 7,
+        "image": 6,
+        "link": 3,
+        "text": 5
+      },
+      "1000mabrouk.com": {
+        "image": 2,
+        "link": 3,
+        "text": 4
+      },
+      "1000marcas.com.br": {
+        "button": 6,
+        "image": 9,
+        "link": 12,
+        "navigation": 2,
+        "text": 4
+      },
+      "1000miles.biz": {
+        "button": 3,
+        "image": 2,
+        "link": 5
+      },
+      "1000minds.com": {
+        "button": 5,
+        "image": 2,
+        "link": 2,
+        "navigation": 3,
+        "text": 6
+      },
+      "1000museums.com": {
+        "button": 2,
+        "checkbox": 1,
+        "link": 2,
+        "navigation": 1,
+        "text": 3,
+        "text_input": 3
+      },
+      "1000oaksbarrel.com": {
+        "button": 12,
+        "image": 5,
+        "link": 3,
+        "navigation": 3,
+        "text": 1
+      },
+      "1000peacewomen.org": {
+        "button": 17,
+        "image": 3,
+        "link": 10,
+        "text": 9
+      },
+      "1000realities.pl": {
+        "button": 2,
+        "container": 2,
+        "image": 1
+      },
+      "1000skiesinc.com": {
+        "container": 1,
+        "image": 1,
+        "link": 2,
+        "text": 5
+      },
+      "1000tea.hu": {
+        "button": 3,
+        "container": 1,
+        "image": 5,
+        "link": 1,
+        "text": 3
+      },
+      "1000visages.fr": {
+        "button": 6,
+        "image": 1,
+        "link": 7,
+        "text": 8
+      },
+      "1000wordsmagazine.com": {
+        "button": 4,
+        "image": 3,
+        "link": 5,
+        "text": 13
+      },
+      "1001-adresses.fr": {
+        "button": 6,
+        "image": 1,
+        "link": 3,
+        "navigation": 2,
+        "select": 2,
+        "text": 3,
+        "text_input": 1
+      },
+      "1001atmosphera.com": {
+        "link": 1
+      },
+      "1001clicks.com.br": {
+        "button": 1,
+        "image": 1,
+        "link": 1,
+        "navigation": 1,
+        "text": 2
+      },
+      "1001enseignes.com": {
+        "button": 1,
+        "image": 1,
+        "link": 6,
+        "text": 2
+      },
+      "1001fenetres.com": {
+        "button": 5,
+        "image": 1,
+        "link": 7,
+        "text": 8
+      },
+      "1001fotolijsten.nl": {
+        "button": 1,
+        "image": 1,
+        "link": 2,
+        "navigation": 1,
+        "text": 1
+      },
+      "1001frag.com": {
+        "button": 1,
+        "image": 2,
+        "link": 11,
+        "text": 2
+      },
+      "1001hochzeiten.de": {
+        "button": 6,
+        "image": 8,
+        "link": 6,
+        "text": 7
+      },
+      "1001ict.nl": {
+        "button": 5,
+        "image": 2,
+        "link": 8,
+        "navigation": 2,
+        "text": 4
+      },
+      "1001innovations.com": {
+        "button": 6,
+        "image": 4,
+        "link": 12,
+        "text": 12
+      },
+      "1001inventions.com": {
+        "button": 5,
+        "image": 1,
+        "link": 13,
+        "navigation": 1,
+        "text": 4
+      },
+      "1001organic.com": {
+        "button": 2,
+        "image": 1,
+        "link": 1,
+        "navigation": 1,
+        "radio": 6,
+        "text": 5,
+        "text_input": 2
+      },
+      "1001piles.com": {
+        "image": 1,
+        "link": 2,
+        "text": 9
+      },
+      "1001reise.net": {
+        "button": 2,
+        "image": 6,
+        "link": 4,
+        "text": 3
+      },
+      "1001tuinhuisjes.nl": {
+        "button": 1,
+        "link": 2,
+        "navigation": 1,
+        "text": 2
+      },
+      "1001ventures.com": {
+        "container": 1,
+        "link": 14,
+        "text": 3
+      },
+      "1001vieshabitat.fr": {
+        "button": 8,
+        "container": 1,
+        "image": 4,
+        "link": 2,
+        "navigation": 1,
+        "text": 4
+      },
+      "1001websolutions.com": {
+        "button": 4,
+        "image": 2,
+        "text": 3
+      },
+      "1001worlds.com": {
+        "button": 2,
+        "image": 1,
+        "link": 6,
+        "navigation": 2,
+        "text": 1
+      },
+      "100animais.com.br": {
+        "button": 2,
+        "image": 1,
+        "link": 8,
+        "navigation": 1,
+        "text": 1
+      },
+      "100automoto.tv": {
+        "button": 1,
+        "container": 2,
+        "image": 1,
+        "link": 1,
+        "text": 7
+      },
+      "100autori.it": {
+        "button": 6,
+        "image": 3,
+        "link": 10,
+        "text": 7
+      },
+      "100blackmen.org": {
+        "button": 6,
+        "image": 1,
+        "link": 1,
+        "navigation": 4,
+        "text": 4
+      },
+      "100blackmenba.org": {
+        "button": 4,
+        "image": 6,
+        "link": 7,
+        "text": 6
+      },
+      "100blackmenhou.org": {
+        "button": 2,
+        "image": 1,
+        "link": 6,
+        "text": 3
+      },
+      "100blackmenkc.com": {
+        "checkbox": 1,
+        "link": 2,
+        "text": 5
+      },
+      "100blackmenofcharlotte.org": {
+        "button": 7,
+        "image": 1,
+        "link": 5,
+        "text": 2
+      },
+      "100blackmenomaha.org": {
+        "button": 4,
+        "image": 1,
+        "link": 5,
+        "text": 2
+      },
+      "100blackmensf.org": {
+        "button": 5,
+        "link": 8,
+        "text": 1
+      },
+      "100bmol.org.uk": {
+        "button": 5,
+        "image": 1,
+        "link": 5,
+        "navigation": 1,
+        "text": 4
+      },
+      "100capri.com": {
+        "button": 11,
+        "image": 2,
+        "link": 3,
+        "text": 13
+      },
+      "100carbonneutral.com": {
+        "button": 2,
+        "image": 4,
+        "link": 4,
+        "navigation": 2,
+        "text": 2
+      },
+      "100creations.com": {
+        "button": 1,
+        "checkbox": 1,
+        "image": 5,
+        "link": 1,
+        "text": 8
+      },
+      "100days.de": {
+        "button": 2,
+        "image": 2,
+        "link": 10,
+        "text": 5
+      },
+      "100daysinappalachia.com": {
+        "button": 4,
+        "image": 1,
+        "link": 7,
+        "text": 2
+      },
+      "100daysofchildcareprogramming.blogspot.ca": {
+        "button": 2,
+        "image": 2,
+        "link": 3,
+        "text": 3
+      },
+      "100daysofimpact.org": {
+        "button": 10,
+        "image": 3,
+        "link": 6,
+        "navigation": 2,
+        "text": 23,
+        "text_input": 1
+      },
+      "100degreeperfumes.com": {
+        "button": 6,
+        "image": 1,
+        "link": 5,
+        "navigation": 3,
+        "text": 3
+      },
+      "100dental.es": {
+        "button": 9,
+        "image": 2,
+        "link": 9,
+        "text": 8,
+        "text_input": 1
+      },
+      "100eight.com": {
+        "image": 8,
+        "text": 4
+      }
+    },
+    "topByScreenshots": [
+      {
+        "domain": "0-birds.com",
+        "images": 1
+      },
+      {
+        "domain": "0-sense.com",
+        "images": 1
+      },
+      {
+        "domain": "0-to-9.nl",
+        "images": 1
+      },
+      {
+        "domain": "001.co.za",
+        "images": 1
+      },
+      {
+        "domain": "0011.one",
+        "images": 1
+      },
+      {
+        "domain": "001mobile.com",
+        "images": 1
+      },
+      {
+        "domain": "001skincare.com",
+        "images": 1
+      },
+      {
+        "domain": "001yourtranslationservice.com",
+        "images": 1
+      },
+      {
+        "domain": "0024watchworld.com",
+        "images": 1
+      },
+      {
+        "domain": "003llc.com",
+        "images": 1
+      },
+      {
+        "domain": "0048.cz",
+        "images": 1
+      },
+      {
+        "domain": "007containers.com.au",
+        "images": 1
+      },
+      {
+        "domain": "007marketing.com",
+        "images": 1
+      },
+      {
+        "domain": "0086755.net",
+        "images": 1
+      },
+      {
+        "domain": "00master.com",
+        "images": 1
+      },
+      {
+        "domain": "01.rs",
+        "images": 1
+      },
+      {
+        "domain": "010.ie",
+        "images": 1
+      },
+      {
+        "domain": "0100campus.com",
+        "images": 1
+      },
+      {
+        "domain": "0101design.com",
+        "images": 1
+      },
+      {
+        "domain": "010housing.nu",
+        "images": 1
+      },
+      {
+        "domain": "010notaris.nl",
+        "images": 1
+      },
+      {
+        "domain": "018.co.il",
+        "images": 1
+      },
+      {
+        "domain": "01agency.co.uk",
+        "images": 1
+      },
+      {
+        "domain": "01booster.co.jp",
+        "images": 1
+      },
+      {
+        "domain": "01com.com",
+        "images": 1
+      }
+    ],
+    "topByObjects": [
+      {
+        "domain": "020media.com",
+        "objects": 221
+      },
+      {
+        "domain": "05.ru",
+        "objects": 61
+      },
+      {
+        "domain": "021informatics.com",
+        "objects": 54
+      },
+      {
+        "domain": "010.ie",
+        "objects": 46
+      },
+      {
+        "domain": "02wellness.com",
+        "objects": 45
+      },
+      {
+        "domain": "100daysofimpact.org",
+        "objects": 45
+      },
+      {
+        "domain": "0xbase.com",
+        "objects": 43
+      },
+      {
+        "domain": "1000islandsrv.com",
+        "objects": 42
+      },
+      {
+        "domain": "1000peacewomen.org",
+        "objects": 39
+      },
+      {
+        "domain": "0-sense.com",
+        "objects": 36
+      },
+      {
+        "domain": "034motorsport.com",
+        "objects": 36
+      },
+      {
+        "domain": "1-act.com",
+        "objects": 36
+      },
+      {
+        "domain": "1-call.com.au",
+        "objects": 36
+      },
+      {
+        "domain": "007marketing.com",
+        "objects": 35
+      },
+      {
+        "domain": "08uk.co.uk",
+        "objects": 35
+      },
+      {
+        "domain": "1001innovations.com",
+        "objects": 34
+      },
+      {
+        "domain": "0815architekten.ch",
+        "objects": 33
+      },
+      {
+        "domain": "1000marcas.com.br",
+        "objects": 33
+      },
+      {
+        "domain": "001yourtranslationservice.com",
+        "objects": 32
+      },
+      {
+        "domain": "020mag.com",
+        "objects": 32
+      },
+      {
+        "domain": "00master.com",
+        "objects": 31
+      },
+      {
+        "domain": "045bewind.nl",
+        "objects": 31
+      },
+      {
+        "domain": "1-pkhv.cz",
+        "objects": 31
+      },
+      {
+        "domain": "010notaris.nl",
+        "objects": 30
+      },
+      {
+        "domain": "01systems.co.uk",
+        "objects": 30
+      }
+    ]
+  },
+  "viewports": {
+    "1024x768": 15,
+    "1280x800": 13,
+    "1366x768": 16,
+    "1440x900": 125,
+    "1920x1080": 71,
+    "768x1024": 13
+  },
+  "policy": {
+    "rawValuesIncluded": false,
+    "sourceTextIncluded": false,
+    "rawScreenshotsIncluded": false,
+    "trainingUsesOnlyValidatedObjects": true
+  }
+}

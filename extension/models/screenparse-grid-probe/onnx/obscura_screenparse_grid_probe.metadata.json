@@ -1,0 +1,27 @@
+{
+  "model": "obscura-screenparse-grid-probe",
+  "modelVersion": "pilot-1",
+  "format": "ONNX",
+  "input": {
+    "name": "features",
+    "shape": [
+      1,
+      64,
+      48
+    ],
+    "dtype": "float32"
+  },
+  "output": {
+    "name": "logits",
+    "shape": [
+      1,
+      64,
+      15
+    ],
+    "dtype": "float32"
+  },
+  "preprocessing": "Resize screenshot to 128x128 RGB with bilinear interpolation; divide by 255; split into 8x8 cells; average each cell into 4x4 RGB blocks; flatten RGB channels in row-major block order.",
+  "postprocessing": "Sigmoid objectness/box fields; softmax class logits; score = objectness * class probability; clip boxes; class-wise NMS at IoU 0.5.",
+  "parameterCount": 4111,
+  "modelSizeBytes": 16851
+}

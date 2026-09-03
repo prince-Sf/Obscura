@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "1.0",
+  "manifest": "C:\\Users\\Safwa\\PycharmProjects\\Obscura\\training\\datasets\\screenparse\\dev\\prepared_manifest.json",
+  "output": "C:\\Users\\Safwa\\PycharmProjects\\Obscura\\training\\datasets\\screenparse\\dev\\yolo",
+  "classes": [
+    "button",
+    "text_input",
+    "checkbox",
+    "radio",
+    "select",
+    "link",
+    "image",
+    "navigation",
+    "text",
+    "container"
+  ],
+  "splitCounts": {
+    "train": 182,
+    "val": 35,
+    "test": 36
+  },
+  "objectCounts": {
+    "button": 673,
+    "text_input": 48,
+    "checkbox": 18,
+    "radio": 12,
+    "select": 18,
+    "link": 1203,
+    "image": 823,
+    "navigation": 171,
+    "text": 1179,
+    "container": 42
+  }
+}

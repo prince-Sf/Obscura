@@ -1,0 +1,41 @@
+{
+  "model": "obscura-multibox-sanity",
+  "modelVersion": "sanity-1",
+  "format": "ONNX",
+  "architecture": "shared-grid-multibox-mlp",
+  "input": {
+    "name": "features",
+    "shape": [
+      1,
+      64,
+      48
+    ],
+    "dtype": "float32"
+  },
+  "output": {
+    "name": "logits",
+    "shape": [
+      1,
+      64,
+      45
+    ],
+    "dtype": "float32"
+  },
+  "slotsPerCell": 3,
+  "classes": [
+    "button",
+    "text_input",
+    "checkbox",
+    "radio",
+    "select",
+    "link",
+    "image",
+    "navigation",
+    "text",
+    "container"
+  ],
+  "preprocessing": "Resize screenshot to 128x128 RGB with bilinear interpolation; divide by 255; split into 8x8 cells; average each cell into 4x4 RGB blocks; flatten RGB channels in row-major block order.",
+  "postprocessing": "Decode three prediction slots per cell; sigmoid objectness/box fields; softmax class logits; score = objectness * class probability; clip boxes; class-wise NMS at IoU 0.5.",
+  "parameterCount": 6061,
+  "modelSizeBytes": 24699
+}

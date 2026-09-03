@@ -1,0 +1,2 @@
+"""Obscura backend application package."""
+

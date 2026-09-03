@@ -1,0 +1,24 @@
+{
+  "name": "obscura-extension",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Obscura browser extension client",
+  "scripts": {
+    "build": "npm run build:chrome",
+    "build:worker": "node scripts/bundle-vision-worker.mjs && node scripts/bundle-ui-probe-worker.mjs",
+    "build:ui-probe-worker": "node scripts/bundle-ui-probe-worker.mjs",
+    "build:chrome": "tsc -p tsconfig.json && npm run build:worker && node scripts/copy-static.mjs chrome",
+    "build:firefox": "tsc -p tsconfig.json && npm run build:worker && node scripts/copy-static.mjs firefox",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsc -p tsconfig.json && node --test tests/dom-perception.test.mjs tests/vision.test.mjs tests/benchmark.test.mjs tests/ui-probe.test.mjs"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^4.2.0",
+    "onnxruntime-web": "1.26.0-dev.20260416-b7804b056c"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^5.6.3"
+  }
+}

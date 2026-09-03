@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Obscura visual model benchmark</title>
+    <style>
+      :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #171a18; color: #f1f0ea; }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; background: #171a18; }
+      main { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 38px 0 60px; }
+      header { display: flex; justify-content: space-between; gap: 24px; align-items: end; border-bottom: 1px solid #354238; padding-bottom: 24px; }
+      .controls { display: grid; grid-template-columns: auto 220px; gap: 8px 10px; align-items: center; min-width: 280px; }
+      .controls label { color: #aeb5ad; font-size: 12px; }
+      .controls select { grid-column: 2; padding: 10px; border: 1px solid #354238; border-radius: 6px; background: #20251f; color: #f1f0ea; font: inherit; }
+      .controls button { grid-column: 1 / -1; }
+      h1 { margin: 0 0 8px; font-size: 30px; letter-spacing: -.02em; }
+      p { color: #aeb5ad; line-height: 1.5; }
+      .eyebrow { color: #86aa91; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+      button { border: 1px solid #5f8f70; border-radius: 7px; padding: 11px 16px; background: #315c47; color: #f1f0ea; font: inherit; font-weight: 700; cursor: pointer; }
+      button:hover, button:focus-visible { background: #5f8f70; outline: 2px solid #86aa91; outline-offset: 2px; }
+      button:disabled { cursor: wait; opacity: .65; }
+      .status { margin: 24px 0; min-height: 24px; color: #aeb5ad; }
+      .status[data-state="error"] { color: #e5a29b; }
+      .panel { border: 1px solid #354238; border-radius: 8px; background: #20251f; overflow: auto; }
+      table { width: 100%; border-collapse: collapse; min-width: 980px; }
+      th, td { padding: 11px 13px; border-bottom: 1px solid #354238; text-align: left; white-space: nowrap; }
+      th { color: #86aa91; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+      td { color: #f1f0ea; font-size: 13px; }
+      td.muted { color: #aeb5ad; }
+      .summary { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+      .metric { border: 1px solid #354238; border-radius: 7px; padding: 14px; background: #20251f; }
+      .metric small { display: block; color: #aeb5ad; margin-bottom: 7px; }
+      .metric strong { font-size: 20px; color: #f1f0ea; }
+      footer { margin-top: 28px; color: #7f8b80; font-size: 12px; }
+      @media (max-width: 760px) { main { width: min(100% - 24px, 1180px); padding-top: 24px; } header { display: block; } header button { margin-top: 16px; } .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <div class="eyebrow">Obscura · Phase 5A</div>
+          <h1>Local visual model benchmark</h1>
+          <p>Same screenshots, selector-resolved ground truth, local worker inference. Only derived metrics are shown.</p>
+        </div>
+        <div class="controls">
+          <label for="model">Model</label>
+          <select id="model">
+            <option value="yolos">YOLOS-tiny · baseline</option>
+            <option value="ui-grid-probe">Obscura UI Grid Probe · sanity artifact</option>
+            <option value="screenparse-grid-probe">Obscura ScreenParse Grid Probe · real-data pilot</option>
+            <option value="multibox-sanity">Obscura Multi-box Sanity · contract artifact</option>
+          </select>
+          <label for="backend">Backend</label>
+          <select id="backend">
+            <option value="webgpu">WebGPU · full corpus</option>
+            <option value="wasm">WASM · one-page sample</option>
+          </select>
+          <button id="run" type="button">Run selected benchmark</button>
+        </div>
+      </header>
+      <div id="status" class="status" data-state="idle">Ready. Both local benchmark workers are available in this build.</div>
+      <section id="summary" class="summary" aria-label="Benchmark summary"></section>
+      <section class="panel" aria-label="Benchmark results">
+        <table>
+          <thead>
+            <tr>
+              <th>Page</th><th>Model</th><th>Backend</th><th>Model size</th><th>Detections</th><th>Precision</th><th>Recall</th><th>F1</th><th>mIoU</th><th>Confidence</th><th>Capture ms</th><th>Init ms</th><th>Prep ms</th><th>Inference ms</th><th>Post ms</th><th>Total ms</th><th>DOM/vision overlap</th>
+            </tr>
+          </thead>
+          <tbody id="results"></tbody>
+        </table>
+      </section>
+      <footer>No screenshot pixels, page values, or benchmark images are placed in results or sent to the backend. The real-data pilot is a bounded ScreenParse experiment, not a production detector.</footer>
+    </main>
+    <script type="module" src="./vision-benchmark.js"></script>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+# Planning configuration for the first real Phase 5B detector experiment.
+# This file is intentionally not executable by the Phase 5A scripts and does
+# not download weights or start training.
+status: planning-only
+architecture: yolox-nano
+architectureLicense: Apache-2.0 (upstream project; verify the exact release)
+deployment: onnx-runtime-web
+preferredBackend: webgpu
+fallbackBackend: wasm
+imageSize: 640
+batchSize: 16
+epochs: 50
+earlyStoppingPatience: 10
+checkpointMetric: map50
+dataset: training/datasets/screenparse/dev/yolo
+taxonomy: training/taxonomy.json
+realTrainingRequired: true
+syntheticDataRole: regression-only
+notes:
+  - Verify the exact upstream commit, license, ONNX graph, and browser operators before adding a training dependency.
+  - Do not use this planning file to launch the first large experiment automatically.
+  - Keep YOLOS-tiny and both grid probes available as comparison artifacts.

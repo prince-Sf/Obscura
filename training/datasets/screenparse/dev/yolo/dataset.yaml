@@ -1,0 +1,16 @@
+path: C:/Users/Safwa/PycharmProjects/Obscura/training/datasets/screenparse/dev/yolo
+train: images/train
+val: images/val
+test: images/test
+nc: 10
+names:
+  0: button
+  1: text_input
+  2: checkbox
+  3: radio
+  4: select
+  5: link
+  6: image
+  7: navigation
+  8: text
+  9: container

@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><title>Synthetic admin dashboard</title><link rel="stylesheet" href="./benchmark-fixture.css" /></head>
+  <body data-benchmark-page="admin">
+    <header class="topbar"><div class="brand"><span class="brand-mark"></span>Ops Console</div><nav class="topnav"><a class="active" href="#dashboard">Dashboard</a><a href="#users">Users</a><a href="#audit">Audit log</a></nav></header>
+    <main class="page"><div class="page-heading"><div><p class="eyebrow">SYNTHETIC BENCHMARK · ADMIN</p><h1>System dashboard</h1><p class="muted">Operational cards, chart regions, table rows, and controls.</p></div><button data-benchmark-id="admin-action" type="button">Run sample check</button></div>
+      <section class="grid three"><article class="card" data-benchmark-id="users-card"><p class="muted">Active users</p><h2>1,284</h2><span class="status-good">Stable</span></article><article class="card" data-benchmark-id="queue-card"><p class="muted">Queue depth</p><h2>18</h2><span class="status-warn">Monitor</span></article><article class="card" data-benchmark-id="incident-card"><p class="muted">Open incidents</p><h2>0</h2><span class="status-good">Clear</span></article></section><section class="card" style="margin-top:18px"><h2 data-benchmark-id="admin-heading">Service health</h2><table class="table" data-benchmark-id="service-table"><thead><tr><th>Service</th><th>Region</th><th>State</th><th>Updated</th></tr></thead><tbody><tr><td>Demo Gateway</td><td>Local</td><td class="status-good">Healthy</td><td>Now</td></tr><tr><td>Sample Queue</td><td>Local</td><td class="status-good">Healthy</td><td>Now</td></tr><tr><td>Test Indexer</td><td>Local</td><td class="status-warn">Degraded</td><td>2m ago</td></tr></tbody></table></section></main>
+  </body>
+</html>

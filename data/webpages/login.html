@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Obscura synthetic login fixture</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; }
+      body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #eef1ec; color: #20251f; }
+      main { width: min(460px, calc(100% - 40px)); padding: 32px; border: 1px solid #d4dbd1; border-radius: 14px; background: #fff; box-shadow: 0 18px 45px #2733291a; }
+      header { display: flex; justify-content: space-between; gap: 18px; align-items: start; }
+      .fixture-emblem { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 10px; background: #e7eee7; }
+      h1 { margin: 0; font-size: 28px; }
+      h2 { margin: 28px 0 4px; font-size: 16px; }
+      label { display: block; margin: 16px 0 6px; font-weight: 650; }
+      input { box-sizing: border-box; width: 100%; padding: 11px; border: 1px solid #c6cec3; border-radius: 7px; }
+      .password-field { position: relative; }
+      .password-field input { padding-right: 44px; }
+      .password-toggle { position: absolute; top: 50%; right: 8px; display: grid; width: 28px; height: 28px; padding: 0; place-items: center; transform: translateY(-50%); border: 0; border-radius: 5px; background: transparent; color: #506357; }
+      .password-toggle:hover, .password-toggle:focus-visible { background: #e6ece4; outline: 2px solid #718878; outline-offset: 1px; }
+      .password-toggle svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+      .actions { display: flex; gap: 10px; margin-top: 22px; }
+      button { flex: 1; padding: 11px 12px; border: 0; border-radius: 7px; background: #506357; color: white; font-weight: 700; }
+      button.secondary { border: 1px solid #c6cec3; background: white; color: #39463a; }
+      nav { display: flex; gap: 14px; margin-top: 22px; font-size: 13px; }
+      nav a { color: #405c47; }
+      .note { color: #626d63; font-size: 13px; line-height: 1.45; }
+      .fixture-tag { color: #506357; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+      .decorative-panel { height: 8px; margin: 22px 0 4px; border-radius: 99px; background: linear-gradient(90deg, #3f6f51 0 34%, #cbd8ca 34% 72%, #e7eee7 72%); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="fixture-tag">SYNTHETIC FIXTURE</p>
+          <h1>Sign in</h1>
+        </div>
+        <p class="note">Obscura local test page</p>
+        <img class="fixture-emblem" data-benchmark-id="login-emblem" alt="Synthetic security emblem" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23e7eee7'/%3E%3Cpath d='M20 7l10 4v8c0 7-4 11-10 14-6-3-10-7-10-14v-8l10-4z' fill='%233f6f51'/%3E%3Cpath d='M15 20l3 3 7-8' fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.5'/%3E%3C/svg%3E" />
+      </header>
+      <p class="note">Use this controlled page to verify local DOM perception. None of the values are real and this form has no submit handler.</p>
+      <div class="decorative-panel" aria-hidden="true"></div>
+
+      <form id="login-form" data-benchmark-id="login-form">
+        <h2 data-benchmark-id="login-heading">Account access</h2>
+        <label for="username" data-benchmark-id="username-label">Username</label>
+        <input id="username" data-benchmark-id="username-field" name="username" type="text" autocomplete="username" value="synthetic_user_001" />
+
+        <label for="email" data-benchmark-id="email-label">Email address</label>
+        <input id="email" data-benchmark-id="email-field" name="email" type="email" autocomplete="email" value="synthetic.user@example.invalid" />
+
+        <label for="password" data-benchmark-id="password-label">Password</label>
+        <div class="password-field">
+          <input id="password" data-benchmark-id="password-field" name="password" type="password" autocomplete="current-password" value="synthetic-only-password" />
+          <button id="toggle-password" data-benchmark-id="password-toggle" class="password-toggle" type="button" aria-label="Show password" aria-controls="password" aria-pressed="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z" /><circle cx="12" cy="12" r="2.4" /></svg>
+          </button>
+        </div>
+
+        <label for="phone" data-benchmark-id="phone-label">Telephone</label>
+        <input id="phone" data-benchmark-id="phone-field" name="phone" type="tel" autocomplete="tel" value="+91 90000 00001" />
+
+        <div class="actions">
+          <button id="login" data-benchmark-id="login-button" type="submit">Log in</button>
+          <button id="help" data-benchmark-id="help-button" class="secondary" type="button">Need help</button>
+        </div>
+      </form>
+
+      <nav aria-label="Account links">
+        <a id="reset" data-benchmark-id="reset-link" href="#reset">Reset access</a>
+        <a id="policy" data-benchmark-id="policy-link" href="#policy">Privacy policy</a>
+      </nav>
+    </main>
+    <script src="./login-toggle.js" defer></script>
+  </body>
+</html>

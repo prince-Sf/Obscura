@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "1.0",
+  "coordinateSystem": "viewport-relative CSS pixels",
+  "viewport": { "width": 1280, "height": 900, "devicePixelRatio": 1 },
+  "iouThreshold": 0.5,
+  "pages": [
+    {
+      "id": "login",
+      "path": "/login.html",
+      "screenshot": "/benchmarks/screenshots/login.png",
+      "objects": [
+        { "id": "login-form", "label": "form", "selector": "[data-benchmark-id=login-form]" },
+        { "id": "login-heading", "label": "heading", "selector": "[data-benchmark-id=login-heading]" },
+        { "id": "username-field", "label": "input", "selector": "[data-benchmark-id=username-field]" },
+        { "id": "email-field", "label": "input", "selector": "[data-benchmark-id=email-field]" },
+        { "id": "password-field", "label": "password-field", "selector": "[data-benchmark-id=password-field]" },
+        { "id": "phone-field", "label": "input", "selector": "[data-benchmark-id=phone-field]" },
+        { "id": "login-button", "label": "button", "selector": "[data-benchmark-id=login-button]" },
+        { "id": "help-button", "label": "button", "selector": "[data-benchmark-id=help-button]" },
+        { "id": "reset-link", "label": "link", "selector": "[data-benchmark-id=reset-link]" },
+        { "id": "login-emblem", "label": "image", "selector": "[data-benchmark-id=login-emblem]" }
+      ]
+    },
+    {
+      "id": "registration",
+      "path": "/registration.html",
+      "screenshot": "/benchmarks/screenshots/registration.png",
+      "objects": [
+        { "id": "registration-form", "label": "form", "selector": "[data-benchmark-id=registration-form]" },
+        { "id": "name-field", "label": "input", "selector": "[data-benchmark-id=name-field]" },
+        { "id": "username-field", "label": "input", "selector": "[data-benchmark-id=username-field]" },
+        { "id": "email-field", "label": "input", "selector": "[data-benchmark-id=email-field]" },
+        { "id": "phone-field", "label": "input", "selector": "[data-benchmark-id=phone-field]" },
+        { "id": "password-field", "label": "password-field", "selector": "[data-benchmark-id=password-field]" },
+        { "id": "create-button", "label": "button", "selector": "[data-benchmark-id=create-button]" },
+        { "id": "cancel-button", "label": "button", "selector": "[data-benchmark-id=cancel-button]" },
+        { "id": "check-email", "label": "card", "selector": "[data-benchmark-id=check-email]" },
+        { "id": "check-security", "label": "card", "selector": "[data-benchmark-id=check-security]" }
+      ]
+    },
+    {
+      "id": "banking",
+      "path": "/banking.html",
+      "screenshot": "/benchmarks/screenshots/banking.png",
+      "objects": [
+        { "id": "balance-card", "label": "card", "selector": "[data-benchmark-id=balance-card]" },
+        { "id": "savings-card", "label": "card", "selector": "[data-benchmark-id=savings-card]" },
+        { "id": "alert-card", "label": "card", "selector": "[data-benchmark-id=alert-card]" },
+        { "id": "export-button", "label": "button", "selector": "[data-benchmark-id=export-button]" },
+        { "id": "activity-heading", "label": "heading", "selector": "[data-benchmark-id=activity-heading]" },
+        { "id": "activity-table", "label": "table", "selector": "[data-benchmark-id=activity-table]" },
+        { "id": "spending-heading", "label": "heading", "selector": "[data-benchmark-id=spending-heading]" },
+        { "id": "spending-chart", "label": "chart", "selector": "[data-benchmark-id=spending-chart]" }
+      ]
+    },
+    {
+      "id": "inbox",
+      "path": "/inbox.html",
+      "screenshot": "/benchmarks/screenshots/inbox.png",
+      "objects": [
+        { "id": "compose-button", "label": "button", "selector": "[data-benchmark-id=compose-button]" },
+        { "id": "filter-button", "label": "button", "selector": "[data-benchmark-id=filter-button]" },
+        { "id": "message-list", "label": "card", "selector": "[data-benchmark-id=message-list]" },
+        { "id": "message-1", "label": "card", "selector": "[data-benchmark-id=message-1]" },
+        { "id": "message-2", "label": "card", "selector": "[data-benchmark-id=message-2]" },
+        { "id": "message-3", "label": "card", "selector": "[data-benchmark-id=message-3]" },
+        { "id": "folder-panel", "label": "menu", "selector": "[data-benchmark-id=folder-panel]" }
+      ]
+    },
+    {
+      "id": "profile",
+      "path": "/profile.html",
+      "screenshot": "/benchmarks/screenshots/profile.png",
+      "objects": [
+        { "id": "profile-form", "label": "form", "selector": "[data-benchmark-id=profile-form]" },
+        { "id": "profile-avatar", "label": "image", "selector": "[data-benchmark-id=profile-avatar]" },
+        { "id": "display-name", "label": "input", "selector": "[data-benchmark-id=display-name]" },
+        { "id": "bio-field", "label": "input", "selector": "[data-benchmark-id=bio-field]" },
+        { "id": "timezone-select", "label": "select", "selector": "[data-benchmark-id=timezone-select]" },
+        { "id": "save-profile", "label": "button", "selector": "[data-benchmark-id=save-profile]" },
+        { "id": "discard-profile", "label": "button", "selector": "[data-benchmark-id=discard-profile]" },
+        { "id": "privacy-setting", "label": "card", "selector": "[data-benchmark-id=privacy-setting]" }
+      ]
+    },
+    {
+      "id": "checkout",
+      "path": "/checkout.html",
+      "screenshot": "/benchmarks/screenshots/checkout.png",
+      "objects": [
+        { "id": "shipping-card", "label": "card", "selector": "[data-benchmark-id=shipping-card]" },
+        { "id": "payment-card", "label": "card", "selector": "[data-benchmark-id=payment-card]" },
+        { "id": "shipping-name", "label": "input", "selector": "[data-benchmark-id=shipping-name]" },
+        { "id": "postal-code", "label": "input", "selector": "[data-benchmark-id=postal-code]" },
+        { "id": "shipping-address", "label": "input", "selector": "[data-benchmark-id=shipping-address]" },
+        { "id": "card-number", "label": "payment-card", "selector": "[data-benchmark-id=card-number]" },
+        { "id": "card-expiry", "label": "payment-card", "selector": "[data-benchmark-id=card-expiry]" },
+        { "id": "card-cvv", "label": "cvv", "selector": "[data-benchmark-id=card-cvv]" },
+        { "id": "place-order", "label": "button", "selector": "[data-benchmark-id=place-order]" },
+        { "id": "back-cart", "label": "button", "selector": "[data-benchmark-id=back-cart]" }
+      ]
+    },
+    {
+      "id": "admin",
+      "path": "/admin.html",
+      "screenshot": "/benchmarks/screenshots/admin.png",
+      "objects": [
+        { "id": "admin-action", "label": "button", "selector": "[data-benchmark-id=admin-action]" },
+        { "id": "users-card", "label": "card", "selector": "[data-benchmark-id=users-card]" },
+        { "id": "queue-card", "label": "card", "selector": "[data-benchmark-id=queue-card]" },
+        { "id": "incident-card", "label": "card", "selector": "[data-benchmark-id=incident-card]" },
+        { "id": "admin-heading", "label": "heading", "selector": "[data-benchmark-id=admin-heading]" },
+        { "id": "service-table", "label": "table", "selector": "[data-benchmark-id=service-table]" }
+      ]
+    },
+    {
+      "id": "document",
+      "path": "/document.html",
+      "screenshot": "/benchmarks/screenshots/document.png",
+      "objects": [
+        { "id": "download-button", "label": "button", "selector": "[data-benchmark-id=download-button]" },
+        { "id": "share-button", "label": "button", "selector": "[data-benchmark-id=share-button]" },
+        { "id": "document-page", "label": "document", "selector": "[data-benchmark-id=document-page]" },
+        { "id": "document-toolbar", "label": "toolbar", "selector": "[data-benchmark-id=document-toolbar]" },
+        { "id": "document-heading", "label": "heading", "selector": "[data-benchmark-id=document-heading]" },
+        { "id": "document-paragraph", "label": "text", "selector": "[data-benchmark-id=document-paragraph]" },
+        { "id": "code-region", "label": "code", "selector": "[data-benchmark-id=code-region]" }
+      ]
+    },
+    {
+      "id": "mixed",
+      "path": "/mixed.html",
+      "screenshot": "/benchmarks/screenshots/mixed.png",
+      "objects": [
+        { "id": "mixed-status", "label": "badge", "selector": "[data-benchmark-id=mixed-status]" },
+        { "id": "summary-card", "label": "card", "selector": "[data-benchmark-id=summary-card]" },
+        { "id": "image-card", "label": "image", "selector": "[data-benchmark-id=image-card]" },
+        { "id": "open-image", "label": "button", "selector": "[data-benchmark-id=open-image]" },
+        { "id": "action-card", "label": "card", "selector": "[data-benchmark-id=action-card]" },
+        { "id": "approve-button", "label": "button", "selector": "[data-benchmark-id=approve-button]" },
+        { "id": "hold-button", "label": "button", "selector": "[data-benchmark-id=hold-button]" },
+        { "id": "notes-card", "label": "card", "selector": "[data-benchmark-id=notes-card]" }
+      ]
+    },
+    {
+      "id": "media",
+      "path": "/media.html",
+      "screenshot": "/benchmarks/screenshots/media.png",
+      "objects": [
+        { "id": "upload-button", "label": "button", "selector": "[data-benchmark-id=upload-button]" },
+        { "id": "image-tile-1", "label": "image", "selector": "[data-benchmark-id=image-tile-1]" },
+        { "id": "image-tile-2", "label": "image", "selector": "[data-benchmark-id=image-tile-2]" },
+        { "id": "image-tile-3", "label": "image", "selector": "[data-benchmark-id=image-tile-3]" },
+        { "id": "view-1", "label": "button", "selector": "[data-benchmark-id=view-1]" },
+        { "id": "view-2", "label": "button", "selector": "[data-benchmark-id=view-2]" },
+        { "id": "view-3", "label": "button", "selector": "[data-benchmark-id=view-3]" }
+      ]
+    }
+  ]
+}

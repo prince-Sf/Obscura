@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "1.0",
+  "name": "obscura-ui-v1",
+  "classes": [
+    "button",
+    "text_input",
+    "checkbox",
+    "radio",
+    "select",
+    "link",
+    "image",
+    "navigation",
+    "text",
+    "container"
+  ],
+  "notes": {
+    "password_field": "Keep password semantics in the DOM/privacy classifier; visual pixels alone cannot reliably determine whether an input contains a secret.",
+    "heading": "Map visually prominent headings to text in the compact detector; DOM exposes the stronger heading semantic.",
+    "icon": "Defer tiny icon-specific labels until a real UI corpus demonstrates enough annotation value.",
+    "future": "The shared detection contract remains open to OCR and sensitive-visual-region sources in later phases."
+  }
+}
