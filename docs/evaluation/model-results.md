@@ -109,6 +109,107 @@ calibration, class coverage, target/augmentation strategy, and the dominance
 of `text`/`link`/`image`, then rerun on a larger reviewed subset with fresh
 qualitative inspection.
 
+## Phase 5B diagnosis and calibration
+
+The saved YOLOX-Nano checkpoint was evaluated without retraining. The
+calibration harness is `training/scripts/sweep_yolox_calibration.py`; it runs
+the model once, retains only derived output tensors in memory, and evaluates
+confidence/NMS combinations. The broad sweep covered confidence thresholds
+0.01–0.50 and NMS IoU 0.45/0.65/0.80. A finer sweep covered confidence
+0.03/0.05/0.07/0.09 and NMS IoU 0.20–0.40.
+
+### Contract review
+
+The evaluation contract is internally consistent:
+
+1. Source annotations use top-left-origin image pixels.
+2. The dataset adapter applies top-left letterboxing to 416×416 and stores
+   targets as `[class, center_x, center_y, width, height]` in input pixels.
+3. The model emits `[1, 3549, 15]` decoded YOLOX rows
+   `[center_x, center_y, width, height, objectness, class...]`.
+4. Scores are `objectness × highest class probability`; NMS is class-aware.
+5. Predictions and targets are matched at IoU 0.50 in the same 416×416
+   coordinate system, using confidence-ordered one-to-one matching.
+
+The review found one small preprocessing mismatch: the training adapter and
+browser worker used rounded resized dimensions while upstream YOLOX uses
+integer truncation. Both paths now use truncation, with regression tests for
+the target/output coordinate contract. The checkpoint was not retrained; the
+post-fix calibration numbers below therefore measure the existing checkpoint
+through the corrected evaluation path.
+
+### Confidence/NMS sweep on the eight-image held-out test subset
+
+| Confidence | NMS IoU | Predictions | TP | FP | FN | Precision | Recall | F1 | AP50 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.01 | 0.45 | 646 | 41 | 605 | 198 | 6.3% | 17.2% | 9.3% | 2.76% |
+| 0.01 | 0.65 (previous default) | 968 | 44 | 924 | 195 | 4.5% | 18.4% | 7.3% | 2.58% |
+| 0.03 | 0.30 | 323 | 38 | 285 | 201 | 11.8% | 15.9% | 13.5% | 2.70% |
+| 0.05 | 0.30 | 238 | 33 | 205 | 206 | 13.9% | 13.8% | 13.8% | 2.55% |
+| 0.07 | 0.30 | 187 | 30 | 157 | 209 | 16.0% | 12.6% | 14.1% | 2.44% |
+| 0.10 | 0.30 | 139 | 23 | 116 | 216 | 16.5% | 9.6% | 12.2% | 2.18% |
+| 0.20 | 0.45 | 65 | 15 | 50 | 224 | 23.1% | 6.3% | 9.9% | 1.89% |
+| 0.50 | 0.45 | 13 | 6 | 7 | 233 | 46.2% | 2.5% | 4.8% | 1.24% |
+
+The full 24-configuration broad result and the finer 20-configuration result
+are generated under the ignored `training/artifacts/phase5b-yolox-calibration*/`
+directories. Lowering NMS from 0.65 to 0.30 and raising confidence from 0.01
+to 0.03–0.07 reduces false positives substantially, but it also removes true
+positives and leaves recall below 16%. The best F1 is not evidence of detector
+readiness, so the worker constants remain at their existing values until a
+better-trained checkpoint is available. For diagnostic overlay inspection,
+0.03/0.30 is the more recall-preserving choice; 0.07/0.30 is the numerical
+F1 maximum in this small sweep.
+
+### Per-class results at the sweep F1 maximum (0.07 confidence, 0.30 NMS)
+
+| Class | GT | Predictions | TP | FP | FN | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| button | 24 | 22 | 1 | 21 | 23 | 4.5% | 4.2% | 4.3% |
+| text_input | 5 | 0 | 0 | 0 | 5 | 0.0% | 0.0% | 0.0% |
+| checkbox | 4 | 0 | 0 | 0 | 4 | 0.0% | 0.0% | 0.0% |
+| radio | 2 | 0 | 0 | 0 | 2 | 0.0% | 0.0% | 0.0% |
+| select | 4 | 0 | 0 | 0 | 4 | 0.0% | 0.0% | 0.0% |
+| link | 47 | 43 | 6 | 37 | 41 | 14.0% | 12.8% | 13.3% |
+| image | 44 | 70 | 12 | 58 | 32 | 17.1% | 27.3% | 21.1% |
+| navigation | 19 | 0 | 0 | 0 | 19 | 0.0% | 0.0% | 0.0% |
+| text | 83 | 52 | 11 | 41 | 72 | 21.2% | 13.3% | 16.3% |
+| container | 7 | 0 | 0 | 0 | 7 | 0.0% | 0.0% | 0.0% |
+| **Total** | **239** | **187** | **30** | **157** | **209** | **16.0%** | **12.6%** | **14.1%** |
+
+`image`, `text`, and `link` account for 136/157 (86.6%) of false positives.
+The rare controls and `container` produce no true positives in this subset,
+which is consistent with insufficient examples rather than an evaluation
+claim that those classes are visually impossible.
+
+### Qualitative review
+
+The harness generated unedited overlays for four held-out real pages under
+`training/artifacts/phase5b-yolox-calibration-finer/qualitative/`. Green boxes
+are ground truth and red boxes are predictions. The pages contain multiple
+objects. They show broad/oversized and duplicate predictions, background and
+image-region false positives, and class confusion around text/link/image
+regions. There is no consistent global translation or letterbox offset. This
+matches the low precision and indicates a learning/calibration problem rather
+than a simple coordinate reversal bug.
+
+### Browser comparison after the focused fix
+
+The same ten-page synthetic benchmark was run in Chrome after rebuilding the
+extension. The candidate still produced 320 detections and 0/81 matches;
+the benchmark is a synthetic regression signal, not held-out real-web
+quality. WebGPU measured about 2,002 ms initialization, 1,056 ms first-page
+inference, and 43–67 ms on later pages (149 ms average inference, 376 ms
+average total for this run). WASM measured 1,506 ms initialization and 267 ms
+inference for the one-page probe (1,811 ms total). Browser diagnostics had no
+warnings or errors.
+
+YOLOS-tiny remains unchanged and was run on the same ten-page corpus: 13
+detections, 0/81 matches, about 1,716 ms initialization, 1,041–1,051 ms per
+page inference, 1,624 ms average total, and a 7,809,003-byte model artifact.
+These browser results compare runtime behavior only; YOLOS's COCO label space
+is not a valid real-UI class-quality comparison.
+
 ## Resource measurement boundary
 
 The browser reports model initialization, preprocessing, inference,

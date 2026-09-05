@@ -166,6 +166,37 @@ default. The content entry is also bundled as a classic script during browser
 builds so the manifest does not load TypeScript's module marker as a classic
 content script.
 
+## Phase 5B diagnosis/calibration checkpoint
+
+Run the saved checkpoint through the no-retraining confidence/NMS sweep with:
+
+```powershell
+training\.venv\Scripts\python.exe training\scripts\sweep_yolox_calibration.py
+```
+
+The default sweep evaluates the eight-image held-out test subset at eight
+confidence thresholds and NMS IoU values 0.45, 0.65, and 0.80. The generated
+JSON and qualitative overlays are local-only ignored artifacts. A finer sweep
+can be run explicitly, for example:
+
+```powershell
+training\.venv\Scripts\python.exe training\scripts\sweep_yolox_calibration.py `
+  --output training/artifacts/phase5b-yolox-calibration-finer `
+  --confidences 0.03 0.05 0.07 0.09 `
+  --nms-thresholds 0.20 0.25 0.30 0.35 0.40
+```
+
+The saved checkpoint's post-fix best F1 was 14.08% at confidence 0.07 and
+NMS IoU 0.30, with 30 TP, 157 FP, and 209 FN. A recall-preserving diagnostic
+choice is 0.03/0.30 (15.90% recall, 13.52% F1). Neither setting is promoted
+to the browser worker because the detector remains unusable for scale-up.
+
+The review found no target encoding, output decode, IoU, matching, class-ID,
+or letterbox reversal bug. It did correct a small `round()` versus upstream
+YOLOX `int()` resize mismatch in both the dataset adapter and browser worker.
+The next experiment must retrain under the corrected contract and address
+class imbalance/coverage before considering the larger dataset run.
+
 ## Dependency and security finding
 
 `npm audit --omit=dev` currently reports four high-severity advisories with no

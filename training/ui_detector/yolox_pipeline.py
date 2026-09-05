@@ -98,8 +98,11 @@ def _letterbox(record: dict[str, Any], image_root: Path, image_size: int, classe
         rgb_image = source_image.convert("RGB")
         source_width, source_height = rgb_image.size
         scale = min(image_size / max(1, source_width), image_size / max(1, source_height))
-        resized_width = max(1, round(source_width * scale))
-        resized_height = max(1, round(source_height * scale))
+        # Match the pinned YOLOX preproc implementation, which uses int()
+        # truncation for resized dimensions. Keeping this identical to the
+        # browser worker avoids a one-pixel train/eval geometry drift.
+        resized_width = max(1, int(source_width * scale))
+        resized_height = max(1, int(source_height * scale))
         resized = rgb_image.resize((resized_width, resized_height), Image.Resampling.BILINEAR)
         # Official YOLOX uses OpenCV BGR tensors padded with 114.
         canvas = np.full((image_size, image_size, 3), 114, dtype=np.uint8)

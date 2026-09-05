@@ -2,7 +2,8 @@
 
 ## Current checkpoint
 
-**Phase 5B bounded sanity milestone — complete, but not production-ready.**
+**Phase 5B diagnosis/calibration checkpoint — complete, but not
+production-ready.**
 The repository has a validated bounded ScreenParse pilot, explicit provenance
 and data-quality reporting, and an executable YOLOX-Nano real-data multi-box
 sanity experiment. The experiment is deliberately small (32/8/8 images) and
@@ -40,13 +41,21 @@ ONNX artifact. On the held-out eight-image real subset it reached precision
 positives, 915 false positives, and 193 false negatives. It produced multiple
 predictions on every test image, so the multi-box training/export contract is
 working, but the quality and calibration are not sufficient for scale-up or
-promotion.
+promotion. A no-retraining post-fix sweep reduced the false-positive rate with
+stricter postprocessing, but its best F1 was only 14.08% (30 TP, 157 FP, 209
+FN at confidence 0.07/NMS 0.30).
+
+The sweep also found and fixed a one-pixel preprocessing contract mismatch:
+the adapter and browser worker now use upstream YOLOX integer-truncated
+resize dimensions instead of rounded dimensions. The historical sanity
+metrics above remain recorded as the pre-fix training-run result; the
+calibration report records the corrected evaluation path.
 
 ## Exact next phase
 
-The next step is Phase 5B detector improvement: diagnose the high false-positive
-rate, expand the reviewed real-data subset, and rerun a compact detector only
-after calibration, class coverage, and qualitative predictions improve. The
+The next step is a deliberately small training experiment using the corrected
+preprocessing contract, improved target/class coverage, and fresh qualitative
+checks. Do not start the 10K–50K run from the current checkpoint. The
 YOLOS-tiny baseline and all prior probe artifacts remain selectable for
 comparison. The current YOLOX checkpoint is not a final detector.
 

@@ -260,8 +260,9 @@ async function prepareYoloXImage(dataUrl: string): Promise<PreparedYoloXImage> {
     bitmap,
     0,
     0,
-    Math.max(1, Math.round(bitmap.width * scale)),
-    Math.max(1, Math.round(bitmap.height * scale)),
+    // Match the pinned YOLOX preproc implementation's int() truncation.
+    Math.max(1, Math.floor(bitmap.width * scale)),
+    Math.max(1, Math.floor(bitmap.height * scale)),
   );
   const pixels = context.getImageData(0, 0, YOLOX_IMAGE_SIZE, YOLOX_IMAGE_SIZE).data;
   const data = new Float32Array(3 * YOLOX_IMAGE_SIZE * YOLOX_IMAGE_SIZE);

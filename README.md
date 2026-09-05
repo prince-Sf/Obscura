@@ -152,6 +152,13 @@ real-data experiment, not a final UI detector. Model resources and runtime
 assets are cached locally for reuse while the
 popup is open; the popup-owned worker is recreated when the popup closes.
 
+The saved YOLOX checkpoint also has a no-retraining calibration harness:
+`training/scripts/sweep_yolox_calibration.py`. It evaluates confidence and
+class-aware NMS settings, writes only derived metrics/qualitative overlays to
+ignored local artifacts, and does not alter the browser worker defaults. The
+post-fix sweep confirms that stricter postprocessing reduces false positives
+but does not make this checkpoint a usable detector.
+
 ## Run the local visual-model benchmark
 
 The benchmark corpus contains ten controlled pages, including login,
