@@ -219,3 +219,53 @@ percentage or model-specific memory measurement across Chrome and Firefox;
 those values remain unavailable rather than fabricated. Future benchmarks
 should record browser/task-manager observations separately and label them as
 environment-dependent.
+
+## Phase 5B controlled full-pilot retraining
+
+The calibrated prior checkpoint and the retrained candidate were evaluated
+with the same corrected preprocessing/evaluation contract, on the same full
+36-image held-out ScreenParse test split, using confidence 0.07 and class-wise
+NMS IoU 0.30.
+
+| Checkpoint | Images | GT | Predictions | TP | FP | FN | Precision | Recall | F1 | AP50 | mAP50–95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Calibrated prior | 36 | 609 | 654 | 118 | 536 | 491 | 18.04% | 19.38% | 18.69% | 3.41% | 1.11% |
+| Full pilot + bounded sampler | 36 | 609 | 811 | 167 | 644 | 442 | 20.59% | 27.42% | 23.52% | 5.75% | 2.02% |
+
+The candidate improves TP (+49), recall (+8.05 percentage points), F1 (+4.84
+points), AP50 (+2.33 points), and mean IoU (0.6602 → 0.6686). It does not
+meet the quality gate: FP rises by 108, and the 20.59% precision remains low.
+The three dominant classes still account for most candidate false positives:
+`text` 312, `link` 163, and `image` 86, or 561/644 (87.1%). The candidate
+per-class result is:
+
+| Class | GT | Pred | TP | FP | FN | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| button | 80 | 85 | 12 | 73 | 68 | 14.12% | 15.00% | 14.55% |
+| text_input | 6 | 0 | 0 | 0 | 6 | 0.00% | 0.00% | 0.00% |
+| checkbox | 4 | 0 | 0 | 0 | 4 | 0.00% | 0.00% | 0.00% |
+| radio | 2 | 0 | 0 | 0 | 2 | 0.00% | 0.00% | 0.00% |
+| select | 4 | 0 | 0 | 0 | 4 | 0.00% | 0.00% | 0.00% |
+| link | 186 | 248 | 85 | 163 | 101 | 34.27% | 45.70% | 39.17% |
+| image | 86 | 115 | 29 | 86 | 57 | 25.22% | 33.72% | 28.86% |
+| navigation | 45 | 11 | 1 | 10 | 44 | 9.09% | 2.22% | 3.57% |
+| text | 187 | 352 | 40 | 312 | 147 | 11.36% | 21.39% | 14.84% |
+| container | 9 | 0 | 0 | 0 | 9 | 0.00% | 0.00% | 0.00% |
+
+Qualitative overlays for six held-out pages are in the ignored local
+experiment directory. They show the same broad/oversized and duplicate
+prediction behavior seen in calibration, with better coverage of some link,
+image, and text regions but no reliable rare-control localization. The
+candidate therefore remains a research checkpoint and was not copied over
+the browser artifact.
+
+### Decision
+
+**NO-GO for 10K–50K scale-up.** Retain YOLOX-Nano and the calibrated prior
+checkpoint as baselines. The result demonstrates that the corrected
+preprocessing and bounded sampling can improve learning, but not that the
+current labels/model/calibration are ready for more data. The next controlled
+experiment should target the dominant false-positive classes and annotation
+ambiguity, for example by evaluating a reduced/role-focused taxonomy or a
+precision-oriented loss/calibration change on the same pilot before expanding
+data.

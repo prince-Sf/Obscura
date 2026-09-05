@@ -31,6 +31,8 @@ def export_yolox_checkpoint(
     classes: list[str],
     image_size: int,
     onnx_opset: int = 11,
+    model_version: str = "yolox-0.3.0-screenparse-sanity-1",
+    nms_threshold: float = 0.65,
 ) -> dict[str, Any]:
     import numpy as np
     import onnx
@@ -68,7 +70,7 @@ def export_yolox_checkpoint(
         json.dumps(
             {
                 "model": "yolox-nano-screenparse",
-                "modelVersion": "yolox-0.3.0-screenparse-sanity-1",
+                "modelVersion": model_version,
                 "upstream": "Megvii-BaseDetection/YOLOX v0.3.0",
                 "license": "Apache-2.0 upstream",
                 "format": "ONNX",
@@ -76,7 +78,7 @@ def export_yolox_checkpoint(
                 "output": {"name": session.get_outputs()[0].name, "shape": list(onnx_output.shape), "dtype": "float32"},
                 "classes": classes,
                 "preprocessing": "Read RGB screenshot, resize with top-left letterbox to 416x416, pad with 114, convert RGB to BGR, retain float32 pixel range 0..255.",
-                "postprocessing": "Decode [cx,cy,w,h,obj,class...] in input pixels; score=obj*class probability; class-wise greedy NMS at IoU 0.65; remove top-left letterbox scaling before viewport mapping.",
+                "postprocessing": f"Decode [cx,cy,w,h,obj,class...] in input pixels; score=obj*class probability; class-wise greedy NMS at IoU {nms_threshold:g}; remove top-left letterbox scaling before viewport mapping.",
                 "parameterCount": sum(parameter.numel() for parameter in model.parameters()),
                 "modelSizeBytes": output_path.stat().st_size,
                 "sha256": hashlib.sha256(output_path.read_bytes()).hexdigest(),

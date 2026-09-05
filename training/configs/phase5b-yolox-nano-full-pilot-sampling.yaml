@@ -1,0 +1,23 @@
+# One controlled retraining experiment on the audited 253-image pilot.
+# This uses all 182 train images; validation and test remain natural splits.
+status: controlled-retraining
+model_name: yolox-nano-screenparse
+model_version: yolox-0.3.0-screenparse-full-pilot-class-aware-1
+upstream_release: yolox-0.3.0
+image_size: 416
+batch_size: 2
+epochs: 8
+learning_rate: 0.001
+momentum: 0.9
+weight_decay: 0.0005
+confidence_threshold: 0.07
+nms_threshold: 0.30
+qualitative_images: 6
+device: cpu
+pretrained_backbone: official-yolox-nano-0.1.1rc0-checkpoint
+source: screenparse-real-full-pilot-domain-aware
+seed: 7
+class_sampling: inverse_sqrt_record
+class_sampling_seed: 7
+class_sampling_cap: 3.0
+augmentation: none; fixed top-left letterbox with upstream YOLOX integer truncation

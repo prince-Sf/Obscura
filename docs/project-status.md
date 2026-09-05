@@ -2,12 +2,12 @@
 
 ## Current checkpoint
 
-**Phase 5B diagnosis/calibration checkpoint — complete, but not
+**Phase 5B controlled retraining checkpoint — complete, but not
 production-ready.**
 The repository has a validated bounded ScreenParse pilot, explicit provenance
 and data-quality reporting, and an executable YOLOX-Nano real-data multi-box
-sanity experiment. The experiment is deliberately small (32/8/8 images) and
-does not justify a 10K–50K training run yet.
+training path. One controlled full-pilot retraining with bounded class-aware
+sampling has now been completed; it does not justify a 10K–50K training run.
 
 ## Completed foundations
 
@@ -53,11 +53,45 @@ calibration report records the corrected evaluation path.
 
 ## Exact next phase
 
-The next step is a deliberately small training experiment using the corrected
-preprocessing contract, improved target/class coverage, and fresh qualitative
-checks. Do not start the 10K–50K run from the current checkpoint. The
+The controlled full-pilot retraining used the corrected preprocessing
+contract, bounded class-aware sampling, and fresh qualitative checks. It
+improved recall and F1, but did not suppress false positives enough for
+scale-up. Do not start the 10K–50K run from either YOLOX checkpoint. The
 YOLOS-tiny baseline and all prior probe artifacts remain selectable for
-comparison. The current YOLOX checkpoint is not a final detector.
+comparison.
+
+## Controlled full-pilot retraining checkpoint
+
+The experiment in `training/configs/phase5b-yolox-nano-full-pilot-sampling.yaml`
+used all 182 train images and left the natural 35-image validation and
+36-image held-out test splits unchanged. It used seed 7, YOLOX 0.3.0
+YOLOX-Nano, 416×416 inputs, batch size 2, SGD (learning rate 0.001,
+momentum 0.9, weight decay 0.0005), eight epochs, and no random image
+augmentation. The training loader used record-level inverse-square-root
+class-frequency weighting, capped at 3× the median record weight, with
+replacement for 182 samples per epoch. Validation and test were not
+resampled.
+
+The best checkpoint was selected by validation `(mAP50, F1)` and was epoch 6.
+On the same 36-image held-out split and calibrated confidence 0.07/NMS IoU
+0.30, the prior checkpoint scored 18.69% F1 (118 TP, 536 FP, 491 FN), while
+this run scored 23.52% F1 (167 TP, 644 FP, 442 FN). Precision rose from
+18.04% to 20.59% and recall from 19.38% to 27.42%, but false positives
+increased rather than being suppressed. Rare `text_input`, `checkbox`,
+`radio`, `select`, and `container` classes remained at zero test true
+positives. This is a measurable learning improvement, not a production
+quality result, so the scale-up decision is **NO-GO**.
+
+The candidate exported to a 3,759,992-byte ONNX artifact. `onnx.checker`,
+ONNX Runtime CPU validation, and the PyTorch-vs-ONNX zero-input comparison
+passed (maximum absolute difference 0.00201416). The artifact was kept in
+the ignored experiment directory and was not copied over the browser's
+current model.
+
+The next smallest experiment should address the remaining label/domain and
+calibration bottleneck—especially text/link/image confusion and rare-control
+coverage—before any 10K–50K expansion. Do not launch that experiment or a
+larger data run automatically.
 
 Do not begin OCR, PII detection, redaction, cloud reasoning, provider
 integration, or browser actions as part of Phase 5B.

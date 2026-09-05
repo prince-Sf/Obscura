@@ -152,6 +152,103 @@ class ScreenParseYoloXDataset:
         return image, padded, self.records[index]
 
 
+def build_class_aware_sampler(
+    dataset: ScreenParseYoloXDataset,
+    seed: int,
+    cap_multiplier: float = 3.0,
+) -> tuple[Any, dict[str, Any]]:
+    """Build a bounded, record-level sampler for the training split.
+
+    A record is sampled according to the inverse square root of the number of
+    records containing each of its classes. This gives rare controls more
+    opportunities without applying extreme inverse-frequency weights to every
+    image. The cap is relative to the median record weight, and sampling is
+    with replacement for exactly one dataset-length epoch. The sampler is
+    intentionally independent of validation and test datasets.
+    """
+
+    import torch
+    from torch.utils.data import WeightedRandomSampler
+
+    if not dataset.records:
+        raise ValueError("Cannot build a sampler for an empty dataset")
+    if cap_multiplier <= 0:
+        raise ValueError("cap_multiplier must be positive")
+
+    class_image_frequency: Counter[str] = Counter()
+    record_labels: list[set[str]] = []
+    natural_object_counts: Counter[str] = Counter()
+    for record in dataset.records:
+        labels = {
+            str(object_record.get("label", ""))
+            for object_record in record.get("objects", [])
+            if str(object_record.get("label", "")) in dataset.classes
+        }
+        record_labels.append(labels)
+        for label in labels:
+            class_image_frequency[label] += 1
+        for object_record in record.get("objects", []):
+            label = str(object_record.get("label", ""))
+            if label in dataset.classes:
+                natural_object_counts[label] += 1
+
+    inverse_sqrt_frequency = {
+        label: 1.0 / float(np.sqrt(max(1, class_image_frequency[label])))
+        for label in dataset.classes
+        if class_image_frequency[label] > 0
+    }
+    raw_weights = np.asarray(
+        [
+            float(np.mean([inverse_sqrt_frequency[label] for label in labels]))
+            if labels
+            else 1.0
+            for labels in record_labels
+        ],
+        dtype=np.float64,
+    )
+    median_weight = float(np.median(raw_weights))
+    cap_weight = median_weight * float(cap_multiplier)
+    clipped_weights = np.minimum(raw_weights, cap_weight)
+    probabilities = clipped_weights / max(float(clipped_weights.sum()), 1e-12)
+    expected_object_counts = {
+        label: float(
+            len(dataset)
+            * sum(
+                probability * sum(
+                    1
+                    for object_record in record.get("objects", [])
+                    if str(object_record.get("label", "")) == label
+                )
+                for probability, record in zip(probabilities, dataset.records)
+            )
+        )
+        for label in dataset.classes
+    }
+    sampler = WeightedRandomSampler(
+        weights=torch.as_tensor(clipped_weights, dtype=torch.double),
+        num_samples=len(dataset),
+        replacement=True,
+        generator=torch.Generator().manual_seed(int(seed)),
+    )
+    stats = {
+        "strategy": "record-level inverse-square-root class-frequency weighting",
+        "seed": int(seed),
+        "replacement": True,
+        "samplesPerEpoch": len(dataset),
+        "capMultiplier": float(cap_multiplier),
+        "classImageFrequency": {label: int(class_image_frequency.get(label, 0)) for label in dataset.classes},
+        "naturalObjectCounts": {label: int(natural_object_counts.get(label, 0)) for label in dataset.classes},
+        "expectedSampledObjectCounts": expected_object_counts,
+        "recordWeightStats": {
+            "minimum": float(clipped_weights.min()),
+            "maximum": float(clipped_weights.max()),
+            "medianBeforeCap": median_weight,
+            "cap": cap_weight,
+        },
+    }
+    return sampler, stats
+
+
 def collate_yolox(batch: list[tuple[np.ndarray, np.ndarray, dict[str, Any]]]):
     import torch
 

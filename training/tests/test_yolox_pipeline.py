@@ -7,6 +7,7 @@ from PIL import Image
 
 from training.ui_detector.yolox_pipeline import (
     _letterbox,
+    build_class_aware_sampler,
     decode_yolox_output,
     evaluate_predictions,
 )
@@ -62,3 +63,24 @@ def test_yolox_nms_is_class_aware() -> None:
 
     # Overlapping boxes from different classes must both survive NMS.
     assert {item["label"] for item in predictions[0]} == {"button", "text_input"}
+
+
+def test_class_aware_sampler_is_bounded_and_reports_natural_counts() -> None:
+    class DummyDataset:
+        classes = ["button", "radio", "text"]
+        records = [
+            {"objects": [{"label": "button"}, {"label": "text"}]},
+            {"objects": [{"label": "radio"}, {"label": "text"}]},
+            {"objects": [{"label": "text"}]},
+        ]
+
+        def __len__(self) -> int:
+            return len(self.records)
+
+    sampler, stats = build_class_aware_sampler(DummyDataset(), seed=7, cap_multiplier=3.0)
+
+    assert sampler.num_samples == 3
+    assert sampler.replacement is True
+    assert stats["naturalObjectCounts"] == {"button": 1, "radio": 1, "text": 3}
+    assert stats["classImageFrequency"] == {"button": 1, "radio": 1, "text": 3}
+    assert stats["recordWeightStats"]["maximum"] <= stats["recordWeightStats"]["cap"]

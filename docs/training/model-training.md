@@ -194,8 +194,50 @@ to the browser worker because the detector remains unusable for scale-up.
 The review found no target encoding, output decode, IoU, matching, class-ID,
 or letterbox reversal bug. It did correct a small `round()` versus upstream
 YOLOX `int()` resize mismatch in both the dataset adapter and browser worker.
-The next experiment must retrain under the corrected contract and address
-class imbalance/coverage before considering the larger dataset run.
+The controlled retraining below used the corrected contract and bounded
+class-aware sampling. It improved recall and F1, but did not suppress false
+positives enough for scale-up.
+
+## Controlled full-pilot retraining
+
+The first post-calibration retraining is recorded in
+`training/configs/phase5b-yolox-nano-full-pilot-sampling.yaml`. It is one
+bounded experiment, not the 10K–50K run. It uses the complete audited pilot:
+182 train images, 35 validation images, and 36 held-out test images. The
+domain-aware split and natural validation/test distributions are unchanged.
+
+| Setting | Value |
+| --- | --- |
+| Seed | 7 |
+| Model | official YOLOX-Nano, YOLOX 0.3.0 |
+| Input | 416×416; upstream integer-truncated top-left letterbox |
+| Epochs / batch | 8 / 2 |
+| Optimizer | SGD, lr 0.001, momentum 0.9, weight decay 0.0005 |
+| Augmentation | None beyond the fixed preprocessing contract |
+| Sampling | record-level inverse-square-root class-frequency weights |
+| Weight cap | 3× median record weight; replacement; 182 samples/epoch |
+| Best checkpoint | highest validation `(mAP50, F1)` |
+
+The sampler uses class presence per image rather than object-count weights,
+so a dense page cannot dominate only because it contains many repeated text
+or link annotations. It reports natural object counts and expected sampled
+counts in the ignored experiment summary. It is applied only to the training
+loader; validation and test use deterministic sequential loading.
+
+The run's loss decreased from 8.4902 to 6.1864. Validation F1 peaked at
+21.98% at epoch 6. Held-out test metrics at confidence 0.07 and class-wise
+NMS IoU 0.30 were precision 20.59%, recall 27.42%, F1 23.52%, AP50 5.75%,
+and mAP50–95 2.02%, from 811 predictions (167 TP, 644 FP, 442 FN). These
+figures are compared with the previous checkpoint on exactly the same full
+test split in `docs/evaluation/model-results.md`.
+
+The run exported and revalidated ONNX without copying the candidate into the
+extension. This preserves the existing browser model until a candidate meets
+the held-out quality gate. The result is a NO-GO for dataset scale-up because
+false positives increased and rare controls still did not learn. The next
+experiment should first isolate label ambiguity/annotation noise and improve
+precision on `text`, `link`, and `image`, while preserving a held-out domain
+split.
 
 ## Dependency and security finding
 

@@ -17,6 +17,7 @@ from training.ui_detector.common import load_config, read_json
 from training.ui_detector.export_yolox_onnx import export_yolox_checkpoint
 from training.ui_detector.yolox_pipeline import (
     ScreenParseYoloXDataset,
+    build_class_aware_sampler,
     collate_yolox,
     decode_yolox_output,
     evaluate_predictions,
@@ -106,10 +107,22 @@ def run(args: argparse.Namespace) -> dict:
         momentum=float(config["momentum"]),
         weight_decay=float(config["weight_decay"]),
     )
+    train_sampler = None
+    sampling_stats: dict = {"strategy": "uniform shuffle", "seed": seed}
+    sampling_mode = str(config.get("class_sampling", "none"))
+    if sampling_mode == "inverse_sqrt_record":
+        train_sampler, sampling_stats = build_class_aware_sampler(
+            datasets["train"],
+            int(config.get("class_sampling_seed", seed)),
+            float(config.get("class_sampling_cap", 3.0)),
+        )
+    elif sampling_mode != "none":
+        raise ValueError(f"Unsupported class_sampling mode: {sampling_mode}")
     train_loader = DataLoader(
         datasets["train"],
         batch_size=int(config["batch_size"]),
-        shuffle=True,
+        shuffle=train_sampler is None,
+        sampler=train_sampler,
         num_workers=0,
         collate_fn=collate_yolox,
     )
@@ -158,14 +171,23 @@ def run(args: argparse.Namespace) -> dict:
                 qualitative_paths.append(str(path))
 
     onnx_path = output_dir / "onnx" / "obscura_yolox_nano_screenparse.onnx"
-    onnx_validation = export_yolox_checkpoint(best_checkpoint, onnx_path, classes, int(config["image_size"]))
-    extension_path = ROOT / "extension" / "models" / "yolox-nano-screenparse" / "onnx" / onnx_path.name
-    extension_path.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(onnx_path, extension_path)
-    shutil.copyfile(onnx_path.with_suffix(".metadata.json"), extension_path.with_suffix(".metadata.json"))
+    onnx_validation = export_yolox_checkpoint(
+        best_checkpoint,
+        onnx_path,
+        classes,
+        int(config["image_size"]),
+        model_version=str(config.get("model_version", "yolox-0.3.0-screenparse-sanity-1")),
+        nms_threshold=float(config["nms_threshold"]),
+    )
+    extension_path = None
+    if not args.no_copy_to_extension:
+        extension_path = ROOT / "extension" / "models" / "yolox-nano-screenparse" / "onnx" / onnx_path.name
+        extension_path.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(onnx_path, extension_path)
+        shutil.copyfile(onnx_path.with_suffix(".metadata.json"), extension_path.with_suffix(".metadata.json"))
     summary = {
         "model": "yolox-nano-screenparse",
-        "modelVersion": "yolox-0.3.0-screenparse-sanity-1",
+        "modelVersion": str(config.get("model_version", "yolox-0.3.0-screenparse-sanity-1")),
         "upstreamRelease": "YOLOX 0.3.0",
         "architecture": "YOLOX-Nano anchor-free multi-box detector",
         "purpose": "bounded real-data Phase 5B sanity experiment; not a production detector",
@@ -179,12 +201,14 @@ def run(args: argparse.Namespace) -> dict:
             "parameterCount": sum(parameter.numel() for parameter in model.parameters()),
             "pretrainedCheckpoint": str(initial_checkpoint) if initial_checkpoint else None,
             "pretrainedLoad": load_info,
+            "augmentation": str(config.get("augmentation", "unspecified")),
+            "classSampling": sampling_stats,
             "history": history,
             "bestCheckpoint": str(best_checkpoint),
         },
         "metrics": final_metrics,
         "qualitative": {"paths": qualitative_paths, "groundTruthAndPredictionBoxes": True},
-        "onnx": {"path": str(onnx_path), "sizeBytes": onnx_path.stat().st_size, "validation": onnx_validation, "extensionArtifact": str(extension_path)},
+        "onnx": {"path": str(onnx_path), "sizeBytes": onnx_path.stat().st_size, "validation": onnx_validation, "extensionArtifact": str(extension_path) if extension_path else None},
         "privacy": {"rawScreenshotsUploaded": False, "rawScreenshotsLogged": False, "backendTransportAdded": False},
     }
     (output_dir / "experiment-summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
@@ -202,6 +226,7 @@ def main() -> None:
     parser.add_argument("--train-images", type=int, default=32)
     parser.add_argument("--val-images", type=int, default=8)
     parser.add_argument("--test-images", type=int, default=8)
+    parser.add_argument("--no-copy-to-extension", action="store_true", help="Do not overwrite the currently packaged browser model artifact")
     args = parser.parse_args()
     run(args)
 
