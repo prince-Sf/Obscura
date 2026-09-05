@@ -93,5 +93,27 @@ calibration bottleneck—especially text/link/image confusion and rare-control
 coverage—before any 10K–50K expansion. Do not launch that experiment or a
 larger data run automatically.
 
+## Uniform-sampling A/B control
+
+The same full pilot was retrained with uniform record shuffling using
+`training/configs/phase5b-yolox-nano-full-pilot-uniform-control.yaml`. Every
+other control was held constant: seed 7, YOLOX-Nano 0.3.0, 416×416 inputs,
+batch 2, eight epochs, SGD settings, fixed integer-truncated letterbox,
+confidence 0.07/NMS IoU 0.30, and validation-based checkpoint selection.
+
+The uniform held-out result was 25.87% F1, 25.65% precision, and 26.11%
+recall from 620 predictions (159 TP, 461 FP, 450 FN). Against the class-aware
+run, it reduced false positives by 183 and improved precision by 5.06 points
+and F1 by 2.35 points, while recall fell by 1.31 points. It also reduced
+`text`/`link`/`image` false positives from 561 to 333. No rare control class
+produced a held-out true positive. The A/B result does not support
+class-aware sampling as the preferred strategy and remains a NO-GO for
+dataset scale-up because the detector still has broad localization and
+taxonomy/class-separability problems.
+
+The uniform candidate exported to a 3,759,992-byte ONNX artifact; checker and
+ONNX Runtime CPU validation passed. It was not copied into the browser, and
+no WebGPU/WASM packaging run was warranted under the quality gate.
+
 Do not begin OCR, PII detection, redaction, cloud reasoning, provider
 integration, or browser actions as part of Phase 5B.

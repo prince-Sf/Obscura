@@ -269,3 +269,52 @@ experiment should target the dominant false-positive classes and annotation
 ambiguity, for example by evaluating a reduced/role-focused taxonomy or a
 precision-oriented loss/calibration change on the same pilot before expanding
 data.
+
+## Uniform-sampling A/B control
+
+The uniform control used the same full 36-image held-out test split and the
+same calibrated confidence 0.07/class-wise NMS IoU 0.30 setting as the
+class-aware run. Only the training-record sampler changed.
+
+| Run | Predictions | TP | FP | FN | Precision | Recall | F1 | AP50 | mAP50–95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Class-aware | 811 | 167 | 644 | 442 | 20.59% | 27.42% | 23.52% | 5.75% | 2.02% |
+| Uniform control | 620 | 159 | 461 | 450 | 25.65% | 26.11% | 25.87% | 6.52% | 1.91% |
+
+Uniform sampling reduced false positives by 183 and improved precision by
+5.06 percentage points and F1 by 2.35 points, while recall decreased by 1.31
+points. The `text`/`link`/`image` false-positive total fell from 561/644
+(87.1%) to 333/461 (72.2%). This means class-aware sampling is unproven as a
+general improvement and appears to have made the detector more aggressive on
+the current pilot; it did not produce any rare-control test true positives.
+
+Uniform held-out per-class metrics:
+
+| Class | GT | Pred | TP | FP | FN | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| button | 80 | 134 | 20 | 114 | 60 | 14.93% | 25.00% | 18.69% |
+| text_input | 6 | 0 | 0 | 0 | 6 | 0.00% | 0.00% | 0.00% |
+| checkbox | 4 | 0 | 0 | 0 | 4 | 0.00% | 0.00% | 0.00% |
+| radio | 2 | 0 | 0 | 0 | 2 | 0.00% | 0.00% | 0.00% |
+| select | 4 | 0 | 0 | 0 | 4 | 0.00% | 0.00% | 0.00% |
+| link | 186 | 190 | 73 | 117 | 113 | 38.42% | 39.25% | 38.83% |
+| image | 86 | 97 | 27 | 70 | 59 | 27.84% | 31.40% | 29.51% |
+| navigation | 45 | 14 | 0 | 14 | 45 | 0.00% | 0.00% | 0.00% |
+| text | 187 | 185 | 39 | 146 | 148 | 21.08% | 20.86% | 20.97% |
+| container | 9 | 0 | 0 | 0 | 9 | 0.00% | 0.00% | 0.00% |
+
+The unedited uniform overlays are under
+`training/artifacts/phase5b-yolox-nano-full-pilot-uniform-control/qualitative/`.
+They contain fewer predictions and fewer obvious duplicate boxes than the
+class-aware overlays, but still show oversized/background boxes, text/link/
+image confusion, and missed small controls. This is a precision improvement,
+not evidence that the detector is ready for browser promotion or data
+scale-up.
+
+### A/B decision
+
+**NO-GO for 10K–50K scale-up.** Treat class-aware sampling as unproven and
+retain both runs as research checkpoints. The next smallest experiment should
+hold the same split and compare a precision-oriented label/taxonomy treatment
+for `text`, `link`, and `image` (with explicit overlap/confusion analysis),
+before adding data.

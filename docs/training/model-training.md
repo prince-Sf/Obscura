@@ -239,6 +239,31 @@ experiment should first isolate label ambiguity/annotation noise and improve
 precision on `text`, `link`, and `image`, while preserving a held-out domain
 split.
 
+## Uniform-sampling control
+
+The strict A/B control is recorded in
+`training/configs/phase5b-yolox-nano-full-pilot-uniform-control.yaml`. It uses
+the same 182/35/36 domain-aware split, seed, model, preprocessing, optimizer,
+learning rate, batch size, eight-epoch budget, augmentation, thresholds, and
+validation `(mAP50, F1)` checkpoint rule as the class-aware run. The only
+training change is `class_sampling: none`, which selects records through the
+standard seeded uniform shuffle. Validation and test remain deterministic and
+natural.
+
+Uniform test results were precision 25.65%, recall 26.11%, F1 25.87%, AP50
+6.52%, and mAP50–95 1.91%, from 620 predictions (159 TP, 461 FP, 450 FN).
+The class-aware run produced 811 predictions (167 TP, 644 FP, 442 FN), so
+uniform sampling reduced false positives by 183 and improved precision/F1,
+but gave up eight true positives and 1.31 percentage points of recall. The
+uniform run's loss decreased from 9.4730 to 6.4211; its best validation F1
+was 21.94% at epoch 8.
+
+The control shows the class-aware run's recall increase was accompanied by
+more aggressive overprediction rather than a robust rare-class benefit.
+Neither strategy detects the rare control classes reliably. The correct
+next step is a data/taxonomy and precision diagnosis on the same pilot, not
+dataset expansion.
+
 ## Dependency and security finding
 
 `npm audit --omit=dev` currently reports four high-severity advisories with no
