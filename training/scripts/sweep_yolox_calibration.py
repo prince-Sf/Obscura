@@ -3,7 +3,9 @@
 The script intentionally runs the saved checkpoint once, retains only the
 derived model output in memory, and evaluates several confidence/NMS pairs.
 It is a diagnosis tool for the bounded Phase 5B sanity checkpoint, not a
-training entry point.  Raw screenshots are never written by this script.
+training entry point. Raw pixels are not serialized into the metrics JSON or
+sent over the network. When requested, local ignored qualitative overlays are
+written for visual review.
 """
 
 from __future__ import annotations
@@ -156,6 +158,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "rawScreenshotsUploaded": False,
             "rawScreenshotsLogged": False,
             "rawScreenshotsSerialized": False,
+            "localQualitativeOverlaysWritten": bool(qualitative_paths),
             "networkRequestsAdded": False,
         },
     }
