@@ -1,4 +1,8 @@
 
+<p align="center">
+  <img src="docs/assets/Obscura.jpeg" alt="Obscura" width="900">
+</p>
+
 # Obscura
 
 Obscura is a local-first browser agent for **privacy-preserving visual intelligence**. It is being built for SIH26171, “On-device Visual Perception for Light-weight Browser Agents,” from ISRO’s Department of Space.
