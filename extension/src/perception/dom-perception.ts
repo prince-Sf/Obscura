@@ -405,6 +405,11 @@ function extractElement(
     source: "dom",
   };
 
+  const controlledId = normalizedAttribute(element, "data-obscura-id");
+  if (/^[a-z0-9][a-z0-9-]{0,79}$/i.test(controlledId)) {
+    result.obscuraId = controlledId;
+  }
+
   if (normalizedTagName(element) === "input") result.inputType = inputType(element);
   const placeholder = normalizedAttribute(element, "placeholder");
   const autocomplete = normalizedAttribute(element, "autocomplete");

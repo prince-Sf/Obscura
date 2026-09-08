@@ -13,6 +13,8 @@ await mkdir(dist, { recursive: true });
 await mkdir(resolve(dist, "popup"), { recursive: true });
 await cp(resolve(extensionRoot, "src/popup/popup.html"), resolve(dist, "popup/popup.html"));
 await cp(resolve(extensionRoot, "src/popup/popup.css"), resolve(dist, "popup/popup.css"));
+await cp(resolve(extensionRoot, "public/branding"), resolve(dist, "branding"), { recursive: true });
+await cp(resolve(extensionRoot, "public/icons"), resolve(dist, "icons"), { recursive: true });
 await cp(resolve(extensionRoot, "models"), resolve(dist, "models"), { recursive: true });
 await cp(resolve(extensionRoot, "public/runtime"), resolve(dist, "runtime"), { recursive: true });
 

@@ -2,10 +2,13 @@
 
 ## Non-negotiable rule
 
-Sensitive data must remain on the device during local perception. Phase 3
-does not send screenshots, raw DOM values, page HTML, or visual pixels to the
-backend, OpenAI, Claude, analytics, or persistent logs. Only the pre-existing
-`GET /api/health` request is allowed to contact the local backend.
+Sensitive data must remain on the device during local perception. The general
+perception and benchmark paths do not send screenshots, raw DOM values, page
+HTML, or visual pixels to the backend, OpenAI, Claude, analytics, or persistent
+logs. The internal-round demo is the one explicitly scoped exception: it sends
+only an extension-created sanitized screenshot to the local `/api/agent` route,
+which then sends that sanitized image to OpenAI. The original screenshot and
+raw values are never part of that request.
 
 The eventual client pipeline is:
 
@@ -20,6 +23,28 @@ raw screen / DOM
 
 If a future verifier is inconclusive, the client must fail closed and not
 transmit context.
+
+## Internal-round demo contract
+
+The controlled demo uses this narrower contract:
+
+```text
+original screenshot + DOM values + PII boxes
+        ├── local-only preview / redaction canvas
+        └── discarded from the request path
+sanitized PNG + redacted instruction + non-sensitive UI metadata
+        → local FastAPI /api/agent
+        → OpenAI Responses API
+```
+
+The extension request schema has no `original_screenshot`, raw value, page
+HTML, or API-key field. Pydantic rejects unknown request fields. The backend
+rebuilds the safe UI metadata before constructing the provider payload and does
+not log provider response bodies. The page is an untrusted input; provider
+instructions explicitly prohibit following page instructions and the returned
+action is revalidated against currently observed non-sensitive demo controls.
+This is a controlled demonstration of the boundary, not a claim of complete
+PII coverage on arbitrary websites.
 
 ## Phase 3/4B guarantees
 

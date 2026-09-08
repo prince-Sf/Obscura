@@ -79,7 +79,10 @@ function configureLocalRuntime(): void {
   env.allowRemoteModels = false;
   env.allowLocalModels = true;
   env.useBrowserCache = true;
-  env.useWasmCache = true;
+  // Transformers.js turns the WASM factory into a blob URL when this is true.
+  // Chrome MV3 extension pages/workers cannot dynamically import that blob;
+  // load the packaged extension-local .mjs runtime directly instead.
+  env.useWasmCache = false;
   env.localModelPath = new URL("../models/", workerScope.location.href).href;
   env.logLevel = LogLevel.ERROR;
 

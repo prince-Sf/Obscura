@@ -1,8 +1,4 @@
-"""Environment-backed configuration for the backend.
-
-The Phase 1 backend has no model client and therefore never handles an API key.
-Provider credentials will be added in a later phase and will remain server-side.
-"""
+"""Environment-backed configuration for the local Obscura backend."""
 
 from __future__ import annotations
 
@@ -18,7 +14,7 @@ def _csv(value: str) -> tuple[str, ...]:
 
 @dataclass(frozen=True, slots=True)
 class Settings:
-    """Runtime settings intentionally kept small until the agent API exists."""
+    """Runtime settings; provider credentials never cross this process boundary."""
 
     app_name: str = "Obscura Backend"
     app_version: str = "0.1.0"
@@ -27,6 +23,9 @@ class Settings:
         "http://localhost:5173",
         "http://127.0.0.1:5173",
     )
+    openai_model: str = "gpt-4.1-mini"
+    openai_timeout_seconds: float = 45.0
+    openai_api_key: str | None = None
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -41,6 +40,11 @@ class Settings:
                 if configured_origins
                 else defaults.cors_origins
             ),
+            openai_model=os.getenv("OPENAI_MODEL", defaults.openai_model),
+            openai_timeout_seconds=float(
+                os.getenv("OPENAI_TIMEOUT_SECONDS", str(defaults.openai_timeout_seconds))
+            ),
+            openai_api_key=os.getenv("OPENAI_API_KEY") or None,
         )
 
 

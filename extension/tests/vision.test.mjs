@@ -142,6 +142,7 @@ test("bundled worker is self-contained and configured for local-only model resou
   const bundle = await readFile(new URL("../dist/vision/inference-worker.js", import.meta.url), "utf8");
   assert.match(source, /allowRemoteModels\s*=\s*false/);
   assert.match(source, /local_files_only:\s*true/);
+  assert.match(source, /useWasmCache\s*=\s*false/);
   assert.match(source, /location\.origin/);
   assert.equal(/from\s+["']onnxruntime-web\/webgpu["']/.test(bundle), false);
   assert.equal(bundle.includes("screenshotDataUrl"), true);

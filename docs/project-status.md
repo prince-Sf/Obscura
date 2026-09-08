@@ -115,5 +115,23 @@ The uniform candidate exported to a 3,759,992-byte ONNX artifact; checker and
 ONNX Runtime CPU validation passed. It was not copied into the browser, and
 no WebGPU/WASM packaging run was warranted under the quality gate.
 
-Do not begin OCR, PII detection, redaction, cloud reasoning, provider
-integration, or browser actions as part of Phase 5B.
+Outside the controlled internal-round demo, do not begin OCR, generalized PII
+detection, redaction, cloud reasoning, provider integration, or browser
+actions as part of the detector-quality Phase 5B work.
+
+## Controlled internal-round demo
+
+The current five-day demo path is intentionally separate from detector-quality
+claims. It uses the existing YOLOX-Nano worker for honest local visual
+perception, then applies demo-scoped local DOM PII region detection and canvas
+redaction on the controlled synthetic page. Only the resulting sanitized PNG,
+the instruction, and bounded non-sensitive UI metadata are sent to the local
+`/api/agent` route. The backend keeps `OPENAI_API_KEY` server-side, calls the
+Responses API with a strict action schema, and returns only a bounded
+`click`/`type`/`scroll`/`none` action for extension-side validation.
+
+The live backend route has been verified with the configured environment key
+using a tiny already-sanitized synthetic PNG; it returned a structured click
+action for `update-profile`. Full popup-click verification remains dependent on
+reloading the unpacked extension in Chrome because the browser-control surface
+does not expose Chrome's internal extension toolbar page.

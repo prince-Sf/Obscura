@@ -197,3 +197,38 @@ The existing grid probe remains a historical one-box-per-cell artifact. The
 new sanity path emits three slots per cell and exports `[1,64,45]`; it is only
 used to prove the multi-box/checkpoint/ONNX/browser contract before a genuine
 compact detector is selected.
+
+## Internal-round controlled demo boundary
+
+The internal demonstration intentionally adds a narrow path around the
+existing local perception primitives:
+
+```text
+controlled synthetic page
+        ↓
+service worker capture + content-script DOM context
+        ↓
+popup-owned YOLOX worker + local DOM PII regions
+        ↓
+popup-owned canvas redaction (original never in request)
+        ↓
+POST /api/agent to 127.0.0.1 only
+        ↓
+backend Responses API call with sanitized_image only
+        ↓
+strict click/type/scroll/none action
+        ↓
+content script revalidation + bounded local execution
+```
+
+The controlled page exposes `data-obscura-id` attributes solely for demo
+grounding. The backend receives only safe UI metadata from non-sensitive
+observed elements. The content script reads demo field values only inside the
+local PII classifier to decide which regions to redact; it returns region type
+and viewport CSS-pixel boxes, never values. Redaction maps viewport CSS pixels
+to captured image pixels using the existing width/height ratio contract.
+
+The OpenAI provider adapter uses the Responses API image-input shape and a
+strict JSON Schema response. It is not a general browser agent: webpage text
+is untrusted, selectors/code/URLs are not part of the action contract, and the
+extension validates targets against the current observed non-sensitive DOM.

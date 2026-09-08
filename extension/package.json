@@ -7,12 +7,13 @@
   "scripts": {
     "build": "npm run build:chrome",
     "build:content": "node scripts/bundle-content-script.mjs",
+    "build:entrypoints": "node scripts/bundle-extension-entrypoints.mjs",
     "build:worker": "node scripts/bundle-vision-worker.mjs && node scripts/bundle-ui-probe-worker.mjs",
     "build:ui-probe-worker": "node scripts/bundle-ui-probe-worker.mjs",
-    "build:chrome": "tsc -p tsconfig.json && npm run build:worker && npm run build:content && node scripts/copy-static.mjs chrome",
-    "build:firefox": "tsc -p tsconfig.json && npm run build:worker && npm run build:content && node scripts/copy-static.mjs firefox",
+    "build:chrome": "tsc -p tsconfig.json && npm run build:entrypoints && npm run build:worker && npm run build:content && node scripts/copy-static.mjs chrome",
+    "build:firefox": "tsc -p tsconfig.json && npm run build:entrypoints && npm run build:worker && npm run build:content && node scripts/copy-static.mjs firefox",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "tsc -p tsconfig.json && npm run build:worker && npm run build:content && node --test tests/dom-perception.test.mjs tests/vision.test.mjs tests/benchmark.test.mjs tests/ui-probe.test.mjs"
+    "test": "tsc -p tsconfig.json && npm run build:entrypoints && npm run build:worker && npm run build:content && node --test tests/dom-perception.test.mjs tests/vision.test.mjs tests/benchmark.test.mjs tests/ui-probe.test.mjs tests/demo.test.mjs tests/entrypoints.test.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.2.0",

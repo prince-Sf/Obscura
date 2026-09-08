@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Obscura controlled privacy demo</title>
+    <link rel="stylesheet" href="./obscura-demo.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#overview" data-obscura-id="demo-home">OBSCURA</a>
+      <nav aria-label="Demo navigation">
+        <a href="#overview" data-obscura-id="overview-link">Overview</a>
+        <a href="#profile" data-obscura-id="profile-link">Profile</a>
+        <a href="#privacy" data-obscura-id="privacy-link">Privacy</a>
+      </nav>
+      <span class="mode-pill">LOCAL DEMO</span>
+    </header>
+
+    <main class="layout">
+      <section class="hero" id="overview">
+        <div>
+          <p class="eyebrow">CONTROLLED INTERNAL-ROUND FIXTURE</p>
+          <h1>Privacy-aware profile workspace</h1>
+          <p class="lede">Synthetic content for demonstrating local perception, local redaction, and safe action execution.</p>
+        </div>
+        <img
+          class="hero-art"
+          alt="Abstract green privacy illustration"
+          data-obscura-id="privacy-illustration"
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='120' viewBox='0 0 180 120'%3E%3Crect width='180' height='120' rx='16' fill='%23315c47'/%3E%3Cpath d='M90 18 132 34v28c0 25-17 39-42 49C65 101 48 87 48 62V34Z' fill='%2386aa91'/%3E%3Cellipse cx='90' cy='59' rx='23' ry='14' fill='%23171a18'/%3E%3Ccircle cx='90' cy='59' r='6' fill='%23f1f0ea'/%3E%3C/svg%3E"
+        />
+      </section>
+
+      <div class="notice" id="privacy" data-obscura-id="privacy-notice">
+        <span class="notice-mark" aria-hidden="true">✓</span>
+        <div><strong>Local privacy boundary</strong><span>All values below are synthetic. Obscura redacts the visible fields before any reasoning request.</span></div>
+      </div>
+
+      <section class="workspace" id="profile">
+        <article class="card profile-card">
+          <div class="card-heading"><div><p class="eyebrow">PROFILE SETTINGS</p><h2>Update profile</h2></div><span class="avatar">OD</span></div>
+          <p class="muted">A controlled form with stable action targets and local-only sensitive fields.</p>
+          <div class="field-grid">
+            <div class="field">
+              <label for="demo-name">Name</label>
+              <input id="demo-name" data-obscura-id="name-input" data-obscura-pii="name" autocomplete="name" value="Jordan Example" />
+            </div>
+            <div class="field">
+              <label for="demo-email">Email</label>
+              <input id="demo-email" data-obscura-id="email-input" data-obscura-pii="email" type="email" autocomplete="email" value="jordan.demo@example.test" />
+            </div>
+            <div class="field">
+              <label for="demo-phone">Phone</label>
+              <input id="demo-phone" data-obscura-id="phone-input" data-obscura-pii="telephone" type="tel" autocomplete="tel" value="+1 555 010 2026" />
+            </div>
+            <div class="field">
+              <label for="demo-password">Password</label>
+              <div class="password-wrap">
+                <input id="demo-password" data-obscura-id="password-input" data-obscura-pii="password" type="password" autocomplete="current-password" value="Obscura-Demo-2026!" />
+                <button class="eye-button" type="button" data-obscura-id="password-toggle" aria-label="Show password" aria-controls="demo-password" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-5 9.5-5 9.5 5 9.5 5-3.5 5-9.5 5-9.5-5-9.5-5Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="field full-field">
+            <label for="demo-address">Address</label>
+            <input id="demo-address" data-obscura-id="address-input" data-obscura-pii="address" autocomplete="street-address" value="42 Example Avenue, Demo City" />
+          </div>
+          <div class="actions">
+            <button class="primary" type="button" data-obscura-id="update-profile">Update Profile</button>
+            <button class="secondary" type="button" data-obscura-id="save-changes">Save Changes</button>
+            <span id="demo-action-status" class="action-status" role="status">Awaiting a local action.</span>
+          </div>
+        </article>
+
+        <aside class="card side-card">
+          <p class="eyebrow">SAFE UI CONTEXT</p>
+          <h2>Workspace tools</h2>
+          <label class="search-label" for="demo-search">Search workspace</label>
+          <div class="search-row"><input id="demo-search" data-obscura-id="search-input" type="search" placeholder="Search synthetic records" /><button type="button" class="search-button" data-obscura-id="search-button" aria-label="Search">⌕</button></div>
+          <div class="tool-row"><span class="tool-icon">◎</span><span><strong>Observation</strong><small>DOM + vision available locally</small></span></div>
+          <div class="tool-row"><span class="tool-icon">▣</span><span><strong>Sanitization</strong><small>Fields are redacted before reasoning</small></span></div>
+          <button class="secondary wide" type="button" data-obscura-id="secondary-action">Open activity log</button>
+        </aside>
+      </section>
+    </main>
+
+    <script src="./obscura-demo.js"></script>
+  </body>
+</html>

@@ -11,8 +11,10 @@ content on the client until a later, explicitly reviewed privacy-filter stage.
 - Never serialize or log raw input values, passwords, page HTML, screenshots,
   image pixels, or source page text.
 - Do not add screenshot upload, cloud vision, OpenAI, Claude, OCR, redaction,
-  autonomous actions, or agent planning unless a later phase explicitly asks
-  for it.
+  autonomous actions, or agent planning outside the explicitly scoped
+  internal-round demo. The demo may send only a client-created sanitized
+  screenshot to the local backend; the original screenshot and raw values stay
+  local.
 - The backend health check is not a visual-context transport path.
 - Development overlays may expose derived labels, boxes, IDs, and aggregate
   timing only. They are opt-in and disabled by default.

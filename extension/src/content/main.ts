@@ -2,10 +2,13 @@ import type {
   DebugOverlayResponse,
   ObscuraMessage,
   PagePresence,
+  LocalPiiResponse,
   ScreenContext,
   ScreenContextResponse,
   VisualDetection,
 } from "../shared/types";
+import { collectLocalPiiRegions } from "../privacy/pii";
+import { executeSafeAgentAction } from "../actions/safe-action";
 
 const extensionApi = (globalThis as unknown as {
   chrome?: ExtensionBrowserApi;
@@ -100,6 +103,24 @@ extensionApi?.runtime.onMessage.addListener(
             message: error instanceof Error ? error.message : "Local perception failed.",
           } satisfies ScreenContextResponse),
         );
+      return true;
+    }
+
+    if (messageType === "COLLECT_LOCAL_PII") {
+      try {
+        const regions = collectLocalPiiRegions(document);
+        sendResponse({ ok: true, regions } satisfies LocalPiiResponse);
+      } catch {
+        sendResponse({ ok: false, message: "Local PII detection failed." } satisfies LocalPiiResponse);
+      }
+      return false;
+    }
+
+    if (messageType === "EXECUTE_AGENT_ACTION") {
+      const actionMessage = message as Extract<ObscuraMessage, { type: "EXECUTE_AGENT_ACTION" }>;
+      void collectContext()
+        .then((context) => sendResponse(executeSafeAgentAction(actionMessage.action, context, document)))
+        .catch(() => sendResponse({ ok: false, message: "The page could not be revalidated locally." }));
       return true;
     }
 

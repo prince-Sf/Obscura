@@ -26,10 +26,17 @@ detector. Phase 5A hardening adds a non-destructive pilot audit, explicit
 provenance/split/class accounting, and a separate true multi-box sanity/export
 path. Phase 5B now has a bounded real-data YOLOX-Nano sanity checkpoint with
 checked ONNX export and Chrome WebGPU/WASM execution. Its held-out F1 is 7.67%
-and it is not promoted or used to justify the large training run. No
-cloud/LLM path is added.
+and it is not promoted or used to justify the large training run. The current
+internal-round demo adds a deliberately controlled backend reasoning path: the
+extension redacts a synthetic page locally and sends only the sanitized image
+to a local FastAPI service, which calls OpenAI server-side and returns a strict
+action for local validation.
 
-The generated `ScreenContext` remains inside the extension. It does not include input values, hidden form values, screenshot pixels, OCR output, or arbitrary network payloads. Model and ONNX Runtime WASM assets are packaged locally; remote model/resource loading is disabled. OCR, redaction verification, sanitized-context transport, provider integration, and action execution are intentionally deferred.
+The generated `ScreenContext` remains inside the extension. It does not include
+input values, hidden form values, screenshot pixels, OCR output, or arbitrary
+network payloads. Model and ONNX Runtime WASM assets are packaged locally;
+remote model/resource loading is disabled. The internal demo has a separate
+sanitized-image request contract; it is not a general agent or privacy filter.
 
 ## Architecture
 
@@ -55,8 +62,11 @@ extension/
 backend/
   app/main.py                     FastAPI application and CORS policy
   app/api/health.py               GET /api/health
+  app/api/agent.py                sanitized-image-only demo reasoning route
   app/config.py                   environment-backed settings
   app/schemas/health.py           strict response model
+  app/schemas/agent.py            strict request/action contract
+  app/services/agent_reasoning.py server-side Responses API adapter
 
 data/webpages/                    controlled synthetic pages
 data/benchmarks/                  fixed screenshot corpus + selector annotations
@@ -78,7 +88,11 @@ SANITIZED CONTEXT ONLY
 BACKEND → PROVIDER ABSTRACTION → STRUCTURED ACTION
 ```
 
-The backend will never receive an original screenshot or raw serialized DOM. The future agent endpoint will accept a versioned sanitized-context schema and reject anything outside that contract. Phase 3 still permits only the pre-existing local backend health check; observation never uploads `ScreenContext`, images, or model output.
+The backend will never receive an original screenshot or raw serialized DOM.
+The controlled internal demo has a separate strict endpoint that accepts only
+an extension-created sanitized PNG, a bounded instruction, and non-sensitive
+UI metadata; normal observation still never uploads `ScreenContext`, images,
+or model output.
 
 ## Run the backend
 
@@ -95,6 +109,33 @@ python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 Check it at [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health). The response includes `privacy_boundary: sanitized-context-only` so clients cannot mistake this for an agent endpoint.
 
 If `python` is not on PATH, use the executable from a Python 3.12 installation. The pre-existing root `.venv` in this development checkout points to a Python installation that is no longer present and should be recreated before use.
+
+## Run the internal-round demo
+
+Set the provider key only in the backend process environment. Never place it
+in extension source, browser storage, or a committed file:
+
+```powershell
+$env:OPENAI_API_KEY = "<your-key>"
+$env:OPENAI_MODEL = "gpt-4.1-mini"
+cd backend
+..\training\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+In another terminal, serve the controlled page and build the extension:
+
+```powershell
+node scripts/serve-test-pages.mjs
+cd extension
+npm run build:chrome
+```
+
+Load `extension/dist` as an unpacked Chrome extension, then open
+`http://127.0.0.1:4173/obscura-demo.html`. Open Obscura, confirm the backend
+status is connected, enter `Click Update Profile`, and choose **Run private
+demo**. The popup captures and redacts locally, shows the two local previews,
+sends only the sanitized preview plus safe UI metadata to `/api/agent`, then
+validates and executes the returned action on the controlled page.
 
 ## Build and load the extension
 
@@ -250,11 +291,15 @@ Coordinates use viewport-relative CSS pixels. DOM boxes already use that system.
 
 ## Configuration and provider policy
 
-Copy `backend/.env.example` to `.env` only when local configuration is needed. Provider variables are reserved for the later reasoning phase. OpenAI or Anthropic keys must remain in the backend environment; the browser extension will never call either provider directly.
+Copy `backend/.env.example` to a local `.env` only when using a separate
+environment loader; FastAPI itself reads process environment variables. The
+OpenAI key remains backend-only and the browser extension never calls the
+provider directly. The demo contract accepts only `sanitized_image`, an
+instruction, and bounded non-sensitive UI metadata.
 
 ## Next phases
 
-1. Phase 5B: improve and re-evaluate the compact multi-box UI detector before any large run.
+1. Internal round: validate the controlled sanitized-image reasoning demo without treating YOLOX as a production detector.
 2. Add browser-compatible OCR and extend the fusion boundary across DOM, OCR, and visual detections.
 3. Add redaction strategies plus a fail-closed verifier and privacy counters.
 4. Add the backend provider abstraction and `/api/agent/plan` accepting sanitized context only.

@@ -9,11 +9,7 @@
   <body>
     <main class="shell">
       <header class="brand">
-        <div class="brand-mark" aria-hidden="true"><span></span></div>
-        <div>
-          <p class="eyebrow">LOCAL PRIVACY AGENT</p>
-          <h1>Obscura</h1>
-        </div>
+        <img class="brand-wordmark" src="../branding/obscura-wording.png" alt="Obscura — Privacy Sees Further" />
       </header>
 
       <p class="tagline">Let AI see what it needs, without seeing what it shouldn't.</p>
@@ -61,20 +57,94 @@
             <span class="status-copy">Idle</span>
           </span>
         </div>
+        <div class="status-row">
+          <div>
+            <span class="status-label">PII detection</span>
+            <span class="status-meta">local regions</span>
+          </div>
+          <span id="pii" class="status-value" data-state="neutral">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-copy">Idle</span>
+          </span>
+        </div>
+        <div class="status-row">
+          <div>
+            <span class="status-label">Redaction</span>
+            <span class="status-meta">before network</span>
+          </div>
+          <span id="redaction" class="status-value" data-state="neutral">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-copy">Idle</span>
+          </span>
+        </div>
+        <div class="status-row">
+          <div>
+            <span class="status-label">Server reasoning</span>
+            <span class="status-meta">sanitized image only</span>
+          </div>
+          <span id="reasoning" class="status-value" data-state="neutral">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-copy">Idle</span>
+          </span>
+        </div>
+        <div class="status-row">
+          <div>
+            <span class="status-label">Browser action</span>
+            <span class="status-meta">local validation</span>
+          </div>
+          <span id="action" class="status-value" data-state="neutral">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-copy">Idle</span>
+          </span>
+        </div>
       </section>
 
       <button id="inspect" class="primary-action" type="button">Observe active page</button>
       <button id="debug" class="secondary-action" type="button">Show element map</button>
       <p id="debug-status" class="debug-status">Development view · off</p>
 
+      <section class="demo-panel" aria-label="Private local demo">
+        <p class="section-kicker">CONTROLLED DEMO</p>
+        <label for="demo-instruction">Instruction</label>
+        <input id="demo-instruction" type="text" value="Click Update Profile" autocomplete="off" />
+        <button id="demo-run" class="primary-action" type="button">Run private demo</button>
+        <p id="demo-message" class="demo-message" aria-live="polite">Ready · local redaction precedes server reasoning.</p>
+        <p id="pii-summary" class="privacy-line">No local PII regions detected yet.</p>
+        <p id="network-summary" class="network-line">Original screenshot · not captured for the demo yet.</p>
+        <p id="action-summary" class="action-line">Action response pending.</p>
+        <div class="preview-grid">
+          <figure>
+            <figcaption>Original · local only</figcaption>
+            <button id="original-preview-trigger" class="preview-trigger" type="button" aria-label="Open original screenshot preview">
+              <img id="original-preview" alt="Original screenshot retained locally" />
+            </button>
+          </figure>
+          <figure>
+            <figcaption>Sanitized · backend input</figcaption>
+            <button id="sanitized-preview-trigger" class="preview-trigger" type="button" aria-label="Open sanitized screenshot preview">
+              <img id="sanitized-preview" alt="Sanitized screenshot with local redactions" />
+            </button>
+          </figure>
+        </div>
+        <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="preview-title">
+          <div class="preview-dialog-panel">
+            <div class="preview-dialog-header">
+              <p id="preview-title" class="preview-dialog-title">Screenshot preview</p>
+              <button id="preview-close" class="preview-close" type="button" aria-label="Close screenshot preview">×</button>
+            </div>
+            <img id="preview-image" alt="" />
+          </div>
+        </dialog>
+      </section>
+
       <div class="rule" aria-hidden="true"></div>
 
       <section class="privacy-note">
         <p class="privacy-heading"><span class="privacy-mark" aria-hidden="true">✓</span> Privacy posture</p>
-        <p>DOM signals and visual pixels stay in the browser. External visual-context transfer is disabled in Phase 5B.</p>
+        <p>Original pixels and raw page values stay local. The controlled demo sends only a locally redacted screenshot to the local reasoning backend.</p>
       </section>
 
-      <footer id="phase">Phase 5B · UI detector sanity</footer>
+      <footer id="phase">Internal demo · local perception → redaction → reasoning</footer>
     </main>
     <script type="module" src="popup.js"></script>
   </body>

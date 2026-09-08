@@ -13,7 +13,11 @@ __pycache__/
 
 # Environment and secrets
 .env
+.env.*
 !.env.example
+*.key
+*.pem
+secrets/
 
 # Extension/build output and dependencies
 node_modules/

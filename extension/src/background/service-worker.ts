@@ -3,6 +3,7 @@ import type {
   BackendHealthResponse,
   ExtensionStatus,
   InspectActiveTabResponse,
+  LocalPiiResponse,
   ObscuraMessage,
   ObserveActiveTabResponse,
   ScreenContextResponse,
@@ -72,6 +73,32 @@ async function inspectActiveTab(): Promise<InspectActiveTabResponse> {
   const tab = await activeTab();
   if (!tab) return { ok: false, message: "No active tab is available." };
   return inspectTab(tab);
+}
+
+async function collectLocalPii(): Promise<LocalPiiResponse> {
+  const tab = await activeTab();
+  if (!tab || typeof tab.id !== "number") return { ok: false, message: "No active tab is available." };
+  try {
+    const response = (await extensionApi?.tabs.sendMessage(tab.id, {
+      type: "COLLECT_LOCAL_PII",
+    })) as LocalPiiResponse | undefined;
+    return response?.ok ? response : { ok: false, message: response?.message ?? "Local PII detection returned no regions." };
+  } catch {
+    return { ok: false, message: "This page does not allow local PII detection." };
+  }
+}
+
+async function executeAgentAction(message: Extract<ObscuraMessage, { type: "EXECUTE_AGENT_ACTION" }>): Promise<unknown> {
+  const tab = await activeTab();
+  if (!tab || typeof tab.id !== "number") return { ok: false, message: "No active tab is available." };
+  try {
+    return await extensionApi?.tabs.sendMessage(tab.id, {
+      type: "EXECUTE_AGENT_ACTION",
+      action: message.action,
+    });
+  } catch {
+    return { ok: false, message: "The active page rejected the local action." };
+  }
 }
 
 /** Capture and inspect only in privileged extension contexts. */
@@ -205,6 +232,11 @@ extensionApi?.runtime.onMessage.addListener(
       return true;
     }
 
+    if (message.type === "COLLECT_LOCAL_PII") {
+      void collectLocalPii().then(sendResponse);
+      return true;
+    }
+
     if (message.type === "CHECK_BACKEND") {
       void checkBackend().then(sendResponse);
       return true;
@@ -217,6 +249,11 @@ extensionApi?.runtime.onMessage.addListener(
 
     if (message.type === "TOGGLE_DEBUG_OVERLAY") {
       void toggleDebugOverlay().then(sendResponse);
+      return true;
+    }
+
+    if (message.type === "EXECUTE_AGENT_ACTION") {
+      void executeAgentAction(message).then(sendResponse);
       return true;
     }
 

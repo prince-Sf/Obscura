@@ -6,9 +6,11 @@ export type ObscuraMessage =
   | { type: "CHECK_BACKEND" }
   | { type: "GET_PAGE_PRESENCE" }
   | { type: "GET_SCREEN_CONTEXT" }
+  | { type: "COLLECT_LOCAL_PII" }
   | { type: "OBSERVE_ACTIVE_TAB" }
   | { type: "SET_VISUAL_DETECTIONS"; visualDetections: VisualDetection[] }
-  | { type: "TOGGLE_DEBUG_OVERLAY" };
+  | { type: "TOGGLE_DEBUG_OVERLAY" }
+  | { type: "EXECUTE_AGENT_ACTION"; action: AgentAction };
 
 export interface ExtensionStatus {
   phase: "phase-5b";
@@ -110,6 +112,8 @@ export interface SensitivityClassification {
 
 export interface ScreenElement {
   id: string;
+  /** Optional stable identifier exposed only by the controlled Obscura demo page. */
+  obscuraId?: string;
   type: ElementKind;
   role: string;
   label?: string;
@@ -249,6 +253,66 @@ export interface ScreenContextResponse {
   ok: boolean;
   context?: ScreenContext;
   message?: string;
+}
+
+export type LocalPiiType = "email" | "telephone" | "password" | "name" | "address";
+
+/** Derived local-only region. It deliberately contains no value or text. */
+export interface LocalPiiRegion {
+  type: LocalPiiType;
+  bbox: BoundingBox;
+  confidence: number;
+  source: "local-dom";
+}
+
+export interface LocalPiiResponse {
+  ok: boolean;
+  regions?: LocalPiiRegion[];
+  message?: string;
+}
+
+export type AgentActionName = "click" | "type" | "scroll" | "none";
+
+export interface AgentActionTarget {
+  type: "obscura_id" | "text";
+  value: string;
+}
+
+export interface AgentAction {
+  action: AgentActionName;
+  target: AgentActionTarget | null;
+  text: string | null;
+  amount: number | null;
+  reason: string;
+}
+
+export interface SafeUiContextItem {
+  id: string;
+  type: string;
+  role: string;
+  label: string;
+  bbox: BoundingBox;
+  enabled: boolean;
+}
+
+export interface AgentRequestPayload {
+  instruction: string;
+  sanitized_image: string;
+  ui_context: SafeUiContextItem[];
+}
+
+export interface AgentApiResponse {
+  ok: true;
+  action: AgentAction;
+  model: string;
+  reasoningMs: number;
+}
+
+export interface AgentActionExecutionResponse {
+  ok: boolean;
+  action?: AgentActionName;
+  targetId?: string;
+  message: string;
 }
 
 export interface DebugOverlayResponse {
