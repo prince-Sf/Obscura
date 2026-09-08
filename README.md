@@ -1,6 +1,6 @@
 
 <p align="center">
-  <img src="docs/assets/Obscura.jpeg" alt="Obscura" width="900">
+  <img src="docs/assets/Obscura.jpeg" alt="Obscura" width="700">
 </p>
 
 # Obscura
