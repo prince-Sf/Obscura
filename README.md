@@ -4,177 +4,116 @@
 
 # Obscura
 
-Obscura is a local-first browser perception project for SIH26171, **“On-device Visual Perception for Light-weight Browser Agents.”** It explores how a browser agent can observe a page, identify sensitive content locally, sanitize visual context, and only then ask a backend reasoning service for a constrained browser action.
+Obscura is a local-first browser perception project for SIH26171, **“On-device Visual Perception for Light-weight Browser Agents.”** It lets a browser extension observe a page, identify sensitive content locally, sanitize visual context, and request a constrained browser action from a local backend.
 
-The current repository contains a working controlled internal-round demonstration. It is not presented as a production-ready general browser agent or as a final UI detector.
+The current repository contains a working controlled internal-round demonstration. It is an honest engineering prototype—not a production-ready general browser agent or a final UI detector.
 
-## Overview
+## Why Obscura?
 
-Obscura combines browser-side perception and privacy processing with a small local backend:
+Browser agents need webpage context to reason, but pages can contain passwords, email addresses, phone numbers, addresses, and other sensitive information. Obscura changes the order of operations: local perception, PII detection, and redaction happen before backend reasoning in the implemented controlled path.
+
+The reasoning model receives only the locally sanitized representation and bounded safe UI metadata. This is a scoped privacy boundary, not a claim of complete protection against every kind of sensitive content on every website.
+
+## How it works
 
 ```text
 Web page
-   │
-   ├─ Local DOM observation
-   ├─ Local screenshot capture
-   ├─ Local YOLOX-Nano / ONNX visual inference
-   ├─ Local deterministic PII detection
-   └─ Local screenshot redaction
-          │
-          ▼
-   Sanitized screenshot + bounded safe UI metadata
-          │
-          ▼
-   Local FastAPI backend
-          │
-          ▼
-   OpenAI Responses API
-          │
-          ▼
-   Strict structured action
-          │
-          ▼
-   Local action validation and browser execution
+   → Observe locally
+   → Perceive locally (DOM + screenshot)
+   → Detect sensitive regions locally
+   → Redact locally
+   → Send sanitized context to the local backend
+   → Reason over the sanitized representation
+   → Return a strict structured action
+   → Validate the action locally
+   → Execute it in the browser
 ```
 
-The first observation and sanitization stages run in the extension. The backend is responsible for reasoning over the sanitized representation; it does not receive the original screenshot or the browser's raw form values in the controlled demo flow.
+The extension owns observation, screenshot capture, visual inference, PII detection, redaction, and action validation. The backend owns the provider call and returns data matching the strict action contract.
 
-## Current status
+## Implementation status
 
-Implemented now:
+| Component | Status |
+|---|---|
+| Chrome MV3 extension | ✅ Implemented |
+| Firefox build | ✅ Implemented |
+| Local DOM observation | ✅ Implemented |
+| Local screenshot capture | ✅ Implemented |
+| Local visual inference | ✅ Implemented; detector remains experimental |
+| Local PII detection | ✅ Implemented for the controlled path |
+| Local screenshot redaction | ✅ Implemented for the controlled path |
+| Sanitized backend reasoning | ✅ Implemented through the local FastAPI backend |
+| Structured browser actions | ✅ Implemented |
+| Local action validation/execution | ✅ Implemented |
+| Controlled demo | ✅ Working |
+| General arbitrary-site UI understanding | ⚠️ Experimental |
 
-- Chrome MV3 and Firefox-compatible extension builds.
-- Typed DOM `ScreenContext` collection with stable Obscura element identifiers.
-- Local screenshot capture through the browser extension API.
-- Worker-based browser inference with ONNX Runtime Web / Transformers.js.
-- WebGPU-preferred execution with a packaged WASM fallback.
-- YOLOS-tiny generic-object baseline and selectable YOLOX-Nano ScreenParse candidate.
-- Local deterministic PII detection and canvas-based screenshot redaction for the controlled demo.
-- FastAPI `/api/health` and `/api/agent` endpoints.
-- Backend-only OpenAI Responses API integration with strict structured actions.
-- Local validation and execution of `click`, `type`, `scroll`, and `none` actions.
-- A synthetic, controlled demo page and popup status/preview UI.
+## Demo
 
-The current UI detector remains experimental. The audited ScreenParse pilot contains 253 screenshots across 253 domains with a 182/35/36 train/validation/test split. The latest uniform-sampling control reached 25.65% precision, 26.11% recall, and 25.87% F1 on the held-out real split; this was a research checkpoint and did not justify scaling the dataset. See [the project status](docs/project-status.md) and [model results](docs/evaluation/model-results.md) for the full experiment history.
+The controlled demo is [`data/webpages/obscura-demo.html`](data/webpages/obscura-demo.html). It uses synthetic values and stable `data-obscura-id` attributes so the end-to-end flow can be demonstrated safely.
+
+The popup demonstrates:
+
+- local visual perception;
+- local PII detection;
+- local screenshot redaction;
+- an original local-only preview and sanitized screenshot preview;
+- transmission of only the sanitized screenshot to the local backend;
+- backend reasoning through the OpenAI Responses API;
+- a strict structured action;
+- local action validation and browser execution.
+
+See the detailed runbook in [`docs/demo/internal-round.md`](docs/demo/internal-round.md). Setup commands are provided below.
 
 ## Privacy boundary
 
-The privacy boundary is scoped and explicit:
+The implemented controlled path enforces a deliberate boundary:
 
 - Raw form values, including passwords, are read only inside the extension's local DOM/PII processing path and are not returned in `ScreenContext`.
 - PII detection uses local DOM semantics and deterministic patterns. It is not OCR or a general-purpose identity detector.
-- The original screenshot stays in the browser. It may be shown in the popup as a local-only preview, but it is not sent to the backend by the controlled demo.
-- Redaction is performed locally on a canvas. The demo sends only the resulting sanitized PNG data URL, the user instruction, and bounded non-sensitive UI metadata to `POST /api/agent`.
-- The backend keeps `OPENAI_API_KEY`; the browser extension never receives or sends the key.
-- The backend sends the sanitized image and safe context to the configured reasoning model. The reasoning model therefore receives the locally sanitized representation, not the original screenshot.
-- Returned actions are validated locally before any browser event is executed.
+- The original screenshot remains in the browser. It can be shown in the popup as a local-only preview, but it is not sent to the backend by the controlled demo.
+- Redaction runs locally on a canvas. The request contains only the resulting sanitized PNG data URL, the user instruction, and bounded non-sensitive UI metadata.
+- `OPENAI_API_KEY` remains in the backend environment. It is never placed in or returned to the extension.
+- The backend sends the sanitized image and safe context to the configured reasoning model; the model receives the locally sanitized representation, not the original screenshot.
+- Returned actions are validated locally before a browser event is executed.
 
-These guarantees describe the implemented controlled path. They do not claim complete protection against every form of sensitive visual content on arbitrary websites.
+These guarantees describe the controlled demo path. They do not claim complete protection against all possible sensitive visual content on arbitrary websites.
 
-## Local visual perception
+## Current implementation
 
-The extension keeps visual inference local in a dedicated worker. The worker can select the existing models explicitly:
+### Local visual perception
 
-- `Xenova/yolos-tiny` is the generic COCO-oriented baseline.
-- `yolox-nano-screenparse` is the compact ScreenParse experiment used by the private demo.
+Visual inference runs in a dedicated extension worker using locally packaged ONNX/model assets through ONNX Runtime Web and Transformers.js. WebGPU is preferred, with a packaged WASM fallback.
 
-Inference uses locally packaged ONNX/model assets, prefers WebGPU, and falls back to WASM when WebGPU is unavailable. The screenshot and raw pixels are not inserted into the serialized `ScreenContext` or sent to the backend by the generic observation path. Visual results are derived detections with boxes, labels, confidence, source, model, and backend metadata.
+The worker can select:
 
-The detector is still a research component. The real web evaluation shows substantial false positives and weak rare-control detection, so it should not be described as a reliable UI understanding model for arbitrary sites. The controlled action path uses safe DOM metadata for target grounding when appropriate; it does not pretend that the current visual detector has production-level UI accuracy.
+- `Xenova/yolos-tiny`, the retained generic COCO-oriented baseline;
+- `yolox-nano-screenparse`, the compact ScreenParse experiment used by the private demo.
 
-## Local PII detection and redaction
+Only derived detections—boxes, labels, confidence, source, model, and backend metadata—are exposed to the rest of the extension. Raw screenshot pixels are not placed in serialized `ScreenContext` and are not sent by the generic observation path.
 
-The current local detector is intentionally deterministic and demo-scoped. It identifies supported regions using:
+The current detector is a research component. Real web evaluation shows substantial false positives and weak rare-control detection, so it should not be described as reliable UI understanding for arbitrary websites. The controlled action path can use safe DOM metadata for target grounding; it does not pretend that the visual model has production-level UI accuracy.
 
-- password input semantics;
-- email and telephone input semantics/patterns;
-- explicit demo PII markers;
-- safe field metadata such as name, id, label, ARIA text, placeholder, and autocomplete metadata;
-- limited local name/address classifications where the page semantics make them available.
+### Local PII detection and redaction
 
-It returns only derived region metadata such as type, bounding box, confidence, and source. It does not serialize field values.
+The current PII detector is deterministic and demo-scoped. It uses password input semantics, email and telephone semantics/patterns, explicit demo PII markers, and safe field metadata such as name, id, label, ARIA text, placeholder, and autocomplete metadata. Limited local name/address classifications are available where page semantics provide them.
 
-For the controlled screenshot flow, the extension maps viewport-relative PII boxes to the captured image, paints opaque local redaction rectangles with a `[REDACTED]` marker, and creates a new sanitized PNG. The original image remains local and is not included in the request payload.
+The detector returns only derived region metadata such as type, bounding box, confidence, and source. It does not serialize field values.
 
-## Controlled internal-round demo
+For the controlled screenshot flow, the extension maps viewport-relative PII boxes to image pixels, paints opaque local redaction rectangles with a `[REDACTED]` marker, and creates a sanitized PNG. The original image remains local.
 
-The primary demo page is [`data/webpages/obscura-demo.html`](data/webpages/obscura-demo.html). It uses synthetic values only and exposes stable `data-obscura-id` attributes for safe demonstration targets such as `update-profile`, `save-changes`, and form fields. It also includes a local password visibility toggle.
+### Backend and reasoning
 
-### 1. Install backend dependencies
+The backend is a small FastAPI application in [`backend/app`](backend/app):
 
-From the repository root, create a backend environment and install the pinned backend requirements:
+- `GET /api/health` reports service/version and privacy-boundary status.
+- `POST /api/agent` accepts a sanitized image, instruction, and bounded safe UI metadata.
 
-```powershell
-cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
+The agent service calls the OpenAI Responses API directly over HTTPS. `OPENAI_MODEL` configures the model and defaults to `gpt-4.1-mini` in the current backend configuration. The backend requests a strict action schema and rejects malformed responses. The provider key is read only from `OPENAI_API_KEY` in the backend environment.
 
-The repository also contains [`backend/.env.example`](backend/.env.example) as a configuration reference. Keep the real key in the local environment; do not commit it or place it in extension code.
+The backend instruction treats page content as untrusted and disallows code, arbitrary selectors, and arbitrary URLs.
 
-### 2. Configure and start the local backend
-
-Set the variables in the backend terminal. `OPENAI_MODEL` is optional and defaults to `gpt-4.1-mini` in the current backend configuration.
-
-```powershell
-$env:OPENAI_API_KEY = "<your-local-key>"
-$env:OPENAI_MODEL = "gpt-4.1-mini"
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
-
-The health endpoint is [`http://127.0.0.1:8000/api/health`](http://127.0.0.1:8000/api/health). `/api/agent` returns a clear service error when no API key is configured; the key is never returned to the extension.
-
-### 3. Serve the controlled pages
-
-In a second terminal from the repository root:
-
-```powershell
-node scripts/serve-test-pages.mjs
-```
-
-The page server listens on `http://127.0.0.1:4173` by default. Open [`http://127.0.0.1:4173/obscura-demo.html`](http://127.0.0.1:4173/obscura-demo.html) after loading the extension.
-
-### 4. Build and load the extension
-
-From `extension/`:
-
-```powershell
-cd extension
-npm install
-npm run build:chrome
-```
-
-In Chrome, open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select `extension/dist`. The Firefox build is available with:
-
-```powershell
-npm run build:firefox
-```
-
-The build copies the popup assets, manifests, model/runtime assets, branding, and icons into `extension/dist`; do not edit generated `dist` files as the source of truth.
-
-### 5. Run the private demo
-
-Open the controlled page and click **Run private demo** in the Obscura popup. The observable flow is:
-
-1. Capture the active page locally.
-2. Run the selected local visual model.
-3. Detect PII locally.
-4. Create and preview the sanitized screenshot locally.
-5. Send only sanitized image data, the instruction, and safe UI metadata to the local backend.
-6. Receive a strict action from the backend reasoning service.
-7. Validate and execute the action locally.
-
-The popup shows local vision, PII, redaction, server-reasoning, and browser-action states. It also distinguishes the original local-only preview from the sanitized backend-input preview. The page and values are synthetic; this controlled flow is intended for demonstration and regression testing rather than unrestricted browsing.
-
-## Backend and reasoning API
-
-The backend is a small FastAPI application in [`backend/app`](backend/app). It exposes:
-
-- `GET /api/health` for service/version and privacy-boundary status.
-- `POST /api/agent` for a sanitized image, instruction, and bounded safe UI metadata.
-
-The agent service calls the OpenAI Responses API directly over HTTPS. The model is configured by `OPENAI_MODEL`, with the current default `gpt-4.1-mini`. The backend requests a strict action schema and rejects malformed responses. Supported action forms are:
+For example, a validated response may contain:
 
 ```json
 {
@@ -184,20 +123,91 @@ The agent service calls the OpenAI Responses API directly over HTTPS. The model 
 }
 ```
 
-The actual schema also supports `type`, `text`, and bounded scroll amounts as appropriate. The backend instruction treats page content as untrusted and disallows code, arbitrary selectors, and arbitrary URLs.
+The action contract also supports `type`, bounded `scroll`, and `none`.
 
-## Safe browser actions
+### Safe browser actions
 
-The extension does not execute model-generated JavaScript. Its local action layer accepts only:
+The extension does not execute model-generated JavaScript. The local action layer accepts only:
 
 - `click` on a validated observed interactive element;
 - `type` into a validated non-sensitive text field;
 - bounded `scroll`;
 - `none`.
 
-Targets are resolved through stable Obscura identifiers or safe text matching. Sensitive fields are excluded from typing targets, selectors are not accepted as arbitrary model commands, and `eval()`/`Function()` are not used.
+Targets are resolved through stable Obscura identifiers or safe text matching. Sensitive fields are excluded from typing targets, arbitrary selectors are not accepted as model commands, and `eval()`/`Function()` are not used.
 
-## Build and test commands
+## Setup and controlled demo
+
+### Install backend dependencies
+
+From the repository root:
+
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+[`backend/.env.example`](backend/.env.example) is a configuration reference. Keep the real API key in the local environment; never commit it or place it in extension code.
+
+### Start the backend
+
+In the backend terminal:
+
+```powershell
+$env:OPENAI_API_KEY = "<your-local-key>"
+$env:OPENAI_MODEL = "gpt-4.1-mini"
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+The health endpoint is [`http://127.0.0.1:8000/api/health`](http://127.0.0.1:8000/api/health). `/api/agent` returns a clear service error when no API key is configured; the key is never returned to the extension.
+
+### Serve the controlled page
+
+In a second terminal from the repository root:
+
+```powershell
+node scripts/serve-test-pages.mjs
+```
+
+The page server listens on `http://127.0.0.1:4173` by default. Open [`http://127.0.0.1:4173/obscura-demo.html`](http://127.0.0.1:4173/obscura-demo.html) after loading the extension.
+
+### Build and load the extension
+
+From `extension/`:
+
+```powershell
+cd extension
+npm install
+npm run build:chrome
+```
+
+In Chrome, open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select `extension/dist`. For Firefox, run:
+
+```powershell
+npm run build:firefox
+```
+
+Then load `extension/dist/manifest.json` from `about:debugging#/runtime/this-firefox`.
+
+The build copies manifests, popup assets, model/runtime assets, branding, and icons into `extension/dist`; generated files are not the source of truth.
+
+### Run the demo
+
+Open the controlled page and click **Run private demo** in the Obscura popup:
+
+1. The extension captures the active page locally.
+2. Local visual perception runs.
+3. PII regions are detected locally.
+4. The screenshot is redacted locally and previewed.
+5. Only sanitized image data, the instruction, and safe UI metadata go to the local backend.
+6. The backend returns a structured action.
+7. The extension validates and executes that action locally.
+
+The values and page are synthetic. This is a controlled demonstration and regression fixture, not unrestricted browser automation.
+
+## Build and testing
 
 Extension commands are defined in [`extension/package.json`](extension/package.json):
 
@@ -209,20 +219,18 @@ npm run build:chrome
 npm run build:firefox
 ```
 
-`npm test` runs the extension TypeScript/build checks and the configured Node-based extension tests. Backend tests are run from `backend/`:
+`npm test` runs the extension TypeScript/build checks and configured Node-based tests. Backend tests run from `backend/`:
 
 ```powershell
 cd backend
 python -m pytest
 ```
 
-Training and dataset tests, when the training environment is installed, can be run from the repository root:
+Training and dataset tests, when the training environment is installed, run from the repository root:
 
 ```powershell
 python -m pytest training/tests
 ```
-
-The training pipeline is separate from the browser demo. Do not download the full ScreenParse corpus without reviewing storage, provenance, and licensing constraints.
 
 ## Project structure
 
@@ -237,11 +245,23 @@ training/                 Dataset preparation, YOLOX experiments, and evaluation
 scripts/                  Local test-page server and project utilities
 ```
 
-## Training and evaluation status
+## Training and evaluation
 
-The training pipeline remains available for reproducible experimentation. The retained YOLOX-Nano candidate was trained on the audited real ScreenParse pilot, while YOLOS-tiny remains available as the generic baseline. The pilot audit recorded invalid/out-of-bounds annotations and class imbalance rather than silently hiding them. Class-aware and uniform-sampling controls were evaluated on the same held-out split; neither justified a 10K–50K scale-up.
+The training pipeline remains available for reproducible experimentation. The retained YOLOX-Nano candidate was trained on the audited real ScreenParse pilot, while YOLOS-tiny remains available as the generic baseline.
 
-The current recommendation is to use the existing models for the internal demo and treat detector quality, taxonomy, and generalization as future engineering work. Refer to:
+The pilot contains 253 unique screenshots from 253 domains, split 182 train / 35 validation / 36 test, with 4,187 accepted mapped objects. The audit recorded 305 invalid out-of-bounds source annotations and 3 duplicate image hashes; invalid annotations were retained in the audit record and excluded from training rather than silently discarded.
+
+Class-aware and uniform-sampling controls were evaluated on the same held-out split. The latest uniform-sampling control reached:
+
+| Metric | Held-out result |
+|---|---:|
+| Precision | 25.65% |
+| Recall | 26.11% |
+| F1 | 25.87% |
+
+This was a research checkpoint and did not justify a 10K–50K dataset scale-up. The current recommendation is to use the existing models for the internal demo and treat detector quality, taxonomy, and generalization as future engineering work.
+
+Detailed records are available in:
 
 - [`docs/training/dataset.md`](docs/training/dataset.md)
 - [`docs/training/taxonomy.md`](docs/training/taxonomy.md)
@@ -250,15 +270,13 @@ The current recommendation is to use the existing models for the internal demo a
 
 ## Known limitations and future work
 
-The repository intentionally stops short of a general autonomous browser agent. Known limitations include:
-
-- the primary demo is controlled and synthetic;
-- the current UI detector has limited accuracy and generalization on arbitrary web layouts;
-- visual inference latency and browser resource use remain under evaluation;
-- local PII coverage is deterministic and narrower than a full visual privacy system;
-- OCR, sensitive visual-region detection, redaction verification, richer fusion, generalized planning, and broader action coverage are not implemented;
-- the reasoning model is available only through the explicitly configured local backend and should not be treated as a cloud-independent or production deployment;
-- page content is untrusted, so future agent work must preserve the existing structured-action and prompt-injection boundaries.
+- The primary demo is controlled and synthetic.
+- The current UI detector has limited accuracy and generalization on arbitrary web layouts.
+- Visual inference latency and browser resource use remain under evaluation.
+- Local PII coverage is deterministic and narrower than a full visual privacy system.
+- OCR, sensitive visual-region detection, redaction verification, richer fusion, generalized planning, and broader action coverage are not implemented.
+- The reasoning model is available only through the explicitly configured local backend; this is not a cloud-independent or production deployment.
+- Page content is untrusted, so future agent work must preserve the structured-action and prompt-injection boundaries.
 
 ## Documentation
 
@@ -270,4 +288,4 @@ The repository intentionally stops short of a general autonomous browser agent. 
 
 ## SIH context
 
-Obscura is being developed for SIH26171, “On-device Visual Perception for Light-weight Browser Agents.” The project’s current contribution is a browser-side perception and privacy boundary with an observable local-sanitization-to-structured-action demo. The next major engineering steps are to improve real web UI detection and broaden local privacy coverage without weakening the rule that unsanitized screenshots and raw page values remain local.
+Obscura is being developed for SIH26171, “On-device Visual Perception for Light-weight Browser Agents.” Its current contribution is a browser-side perception and privacy boundary with an observable local-sanitization-to-structured-action demo. The next major engineering steps are to improve real web UI detection and broaden local privacy coverage without weakening the rule that unsanitized screenshots and raw page values remain local.
