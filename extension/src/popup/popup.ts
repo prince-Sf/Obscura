@@ -47,6 +47,7 @@ const originalPreviewTrigger = document.querySelector<HTMLButtonElement>("#origi
 const sanitizedPreviewTrigger = document.querySelector<HTMLButtonElement>("#sanitized-preview-trigger")!;
 const previewDialog = document.querySelector<HTMLDialogElement>("#preview-dialog")!;
 const previewTitle = document.querySelector<HTMLElement>("#preview-title")!;
+const previewResetZoom = document.querySelector<HTMLButtonElement>("#preview-reset-zoom")!;
 const previewImage = document.querySelector<HTMLImageElement>("#preview-image")!;
 const previewClose = document.querySelector<HTMLButtonElement>("#preview-close")!;
 
@@ -89,14 +90,22 @@ function setStatus(element: HTMLElement, state: StatusState, message: string): v
 function openScreenshotPreview(source: HTMLImageElement, title: string): void {
   const sourceUrl = source.getAttribute("src");
   if (!sourceUrl) return;
+  setPreviewZoomed(false);
   previewTitle.textContent = title;
   previewImage.alt = title;
+  previewImage.setAttribute("aria-label", `Zoom ${title.toLowerCase()}`);
   previewImage.src = sourceUrl;
   previewDialog.showModal();
 }
 
+function setPreviewZoomed(zoomed: boolean): void {
+  previewImage.classList.toggle("is-zoomed", zoomed);
+  previewResetZoom.hidden = !zoomed;
+}
+
 function closeScreenshotPreview(): void {
   if (previewDialog.open) previewDialog.close();
+  setPreviewZoomed(false);
   previewImage.removeAttribute("src");
 }
 
@@ -387,6 +396,14 @@ demoButton.addEventListener("click", () => void runPrivateDemo());
 originalPreviewTrigger.addEventListener("click", () => openScreenshotPreview(originalPreview, "Original screenshot — retained locally"));
 sanitizedPreviewTrigger.addEventListener("click", () => openScreenshotPreview(sanitizedPreview, "Sanitized screenshot — backend input"));
 previewClose.addEventListener("click", closeScreenshotPreview);
+previewResetZoom.addEventListener("click", () => setPreviewZoomed(false));
+previewImage.addEventListener("click", () => setPreviewZoomed(!previewImage.classList.contains("is-zoomed")));
+previewImage.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    setPreviewZoomed(!previewImage.classList.contains("is-zoomed"));
+  }
+});
 previewDialog.addEventListener("cancel", closeScreenshotPreview);
 previewDialog.addEventListener("click", (event) => {
   if (event.target === previewDialog) closeScreenshotPreview();
