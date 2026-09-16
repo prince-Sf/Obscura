@@ -321,9 +321,9 @@ button:focus-visible {
 }
 
 .preview-dialog {
-  width: min(96vw, 860px);
-  max-width: calc(100vw - 16px);
-  max-height: calc(100vh - 16px);
+  width: min(98vw, 960px);
+  max-width: calc(100vw - 12px);
+  max-height: calc(100vh - 12px);
   padding: 0;
   border: 1px solid var(--border);
   border-radius: 7px;
@@ -377,7 +377,7 @@ button:focus-visible {
   width: 100%;
   max-width: 100%;
   height: auto;
-  max-height: calc(100vh - 72px);
+  max-height: calc(100vh - 48px);
   border: 1px solid var(--border-subtle);
   border-radius: 4px;
   background: var(--bg-primary);
