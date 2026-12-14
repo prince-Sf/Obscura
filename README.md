@@ -6,7 +6,7 @@
 
 Obscura is a local-first browser perception project for SIH26171, **“On-device Visual Perception for Light-weight Browser Agents.”** It lets a browser extension observe a page, identify sensitive content locally, sanitize visual context, and request a constrained browser action from a local backend.
 
-The current repository contains a working controlled internal-round demonstration. It is an honest engineering prototype—not a production-ready general browser agent or a final UI detector.
+The current repository contains the implemented controlled internal-round path. Local observation, supported-case detection, local redaction, backend contracts, and action validation are present and tested. A live backend smoke test is recorded in the project status, but the complete popup-to-provider-to-browser-action flow has not been independently re-verified in the current checkout. Obscura is an honest engineering prototype—not a production-ready general browser agent or a final UI detector.
 
 ## Why Obscura?
 
@@ -29,7 +29,7 @@ Web page
    → Execute it in the browser
 ```
 
-The extension owns observation, screenshot capture, visual inference, PII detection, redaction, and action validation. The backend owns the provider call and returns data matching the strict action contract.
+The extension owns observation, screenshot capture, visual inference, PII detection, redaction, and action validation. The backend owns the provider call and returns data matching the strict action contract. The stages are implemented as separate contracts; full live popup verification remains an explicit validation item.
 
 ## Implementation status
 
@@ -42,28 +42,32 @@ The extension owns observation, screenshot capture, visual inference, PII detect
 | Local visual inference | ✅ Implemented; detector remains experimental |
 | Local PII detection | ✅ Implemented for the controlled path |
 | Local screenshot redaction | ✅ Implemented for the controlled path |
-| Sanitized backend reasoning | ✅ Implemented through the local FastAPI backend |
-| Structured browser actions | ✅ Implemented |
-| Local action validation/execution | ✅ Implemented |
-| Controlled demo | ✅ Working |
+| FastAPI backend | ✅ Implemented; local tests pass |
+| Sanitized image-to-backend handoff | ✅ Implemented and contract-tested |
+| AI model reasoning | ⚠️ Implemented; provider smoke-tested, full popup E2E not fully re-verified |
+| Structured browser actions | ✅ Implemented schema and validation; full E2E not fully re-verified |
+| Local action validation/execution | ✅ Implemented and unit-tested; full E2E not fully re-verified |
+| Controlled demo | ⚠️ Implemented; full popup E2E re-verification pending |
 | General arbitrary-site UI understanding | ⚠️ Experimental |
 
 ## Demo
 
 The controlled demo is [`data/webpages/obscura-demo.html`](data/webpages/obscura-demo.html). It uses synthetic values and stable `data-obscura-id` attributes so the end-to-end flow can be demonstrated safely.
 
-The popup demonstrates:
+The implemented demo path covers:
 
 - local visual perception;
 - local PII detection;
 - local screenshot redaction;
 - an original local-only preview and sanitized screenshot preview;
 - transmission of only the sanitized screenshot to the local backend;
-- backend reasoning through the OpenAI Responses API;
+- backend reasoning through the OpenAI Responses API when the local backend and provider configuration are available;
 - a strict structured action;
 - local action validation and browser execution.
 
 See the detailed runbook in [`docs/demo/internal-round.md`](docs/demo/internal-round.md). Setup commands are provided below.
+
+The repository tests verify the request schema, sanitized-only provider payload, response validation, and safe action behavior. The project status records a live backend smoke test using a tiny sanitized synthetic PNG. A complete popup-click run through provider reasoning and browser action execution is not claimed as fully verified here because the Chrome extension toolbar surface is environment-dependent.
 
 ## Privacy boundary
 
@@ -112,6 +116,8 @@ The backend is a small FastAPI application in [`backend/app`](backend/app):
 The agent service calls the OpenAI Responses API directly over HTTPS. `OPENAI_MODEL` configures the model and defaults to `gpt-4.1-mini` in the current backend configuration. The backend requests a strict action schema and rejects malformed responses. The provider key is read only from `OPENAI_API_KEY` in the backend environment.
 
 The backend instruction treats page content as untrusted and disallows code, arbitrary selectors, and arbitrary URLs.
+
+The backend contract and provider-payload behavior are covered by local tests, including a mocked provider response and rejection of raw/original screenshot fields. Project documentation also records a live route smoke test with a sanitized synthetic image. This is evidence that the integration is implemented, not a claim that every browser/provider environment has completed the full popup-to-action flow.
 
 For example, a validated response may contain:
 
@@ -205,7 +211,7 @@ Open the controlled page and click **Run private demo** in the Obscura popup:
 6. The backend returns a structured action.
 7. The extension validates and executes that action locally.
 
-The values and page are synthetic. This is a controlled demonstration and regression fixture, not unrestricted browser automation.
+The values and page are synthetic. This is a controlled demonstration and regression fixture, not unrestricted browser automation. During a live run, treat provider reasoning and browser execution as environment-dependent stages that should be checked from the popup status panel rather than assumed from a successful build.
 
 ## Build and testing
 
